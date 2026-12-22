@@ -21,13 +21,7 @@ The following visual-style instruction was prepended to each of the ten standard
 - No reference images or style-reference images were supplied.
 - The purpose was to encourage consistent anime-style outputs across the test set.
 
-### Experimental Observation
 
-Despite explicitly specifying Japanese anime illustration, anime character designs, cel shading and illustrated environments, Krea 2 Turbo did not consistently produce the requested anime aesthetic.
-
-Visual style adherence will therefore not be treated as a primary evaluation criterion for this iteration. Generated images will instead be assessed on pose accuracy, anatomical plausibility and adherence to the described actions.
-
-Images will not be selectively regenerated or excluded solely because they fail to match the requested visual style.
 
 ---
 
@@ -70,6 +64,7 @@ A young adult woman with long purple hair, wearing a comfortable oversized sweat
 ## 10 — Asymmetric Arm Positions
 
 A full-body portrait of a young adult woman with long green hair, wearing an elegant fantasy-inspired outfit with flowing fabric and decorative details. She stands upright in an open garden courtyard, with one arm raised vertically above her head while the opposite arm extends horizontally out to her side. Her torso faces forward and remains upright, while both legs are positioned naturally beneath her body. Her expression is calm and confident. Stone architecture, climbing flowers and soft daylight provide a detailed and atmospheric background.
+
 
 ## Experimental Note — Visual Style Adherence
 
