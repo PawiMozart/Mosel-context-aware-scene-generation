@@ -3,8 +3,6 @@
 
 ## Research area: 
 Applied AI, image generation, computer vision and software engineering.
-### The central research idea
-Investigate whether relatively lightweight image-generation models, particularly Stable Diffusion 1.5, can achieve more reliable and controllable character generation through specialised tools and modular workflows.
 
 
 ## Abstract
@@ -67,7 +65,6 @@ By separating interpretation, pose construction and image synthesis, Mosel aims 
 
 The project will evaluate this approach experimentally, with particular emphasis on complex character poses, scene adherence, visual consistency and computational requirements.
 
-### Proposed research questions
 ## Proposed Research Questions
 
 The project will investigate the following research questions:
@@ -81,12 +78,105 @@ The project will investigate the following research questions:
 4. **Character Consistency:** Can modular generation workflows maintain a character's visual appearance across different poses, scenes and compositions?
 
 5. **Computational Efficiency:** Can a lightweight image-generation model, supported by specialised components, achieve better practical results relative to its computational requirements than conventional generation approaches?
-### Proposed methodology
-We'll compare three approaches:
-| Approach | Description |
-|---|---|
-| **A — General generation** | Krea 2 Turbo or another suitable general-purpose baseline. |
-| **B — Conventional SD1.5** | SD1.5 with manually written prompts and pose references. |
-| **C — Mosel** | Automated scene interpretation, pose construction and specialised conditioning. |
+## Proposed Architecture
 
-All approaches will be tested against the same collection of scene descriptions wherever technically feasible.
+Mosel is proposed as a modular image-generation pipeline consisting of several specialised components. Each component is responsible for a distinct stage of the generation process, allowing the system to interpret scene descriptions, construct structural guidance and generate images through a coordinated workflow.
+
+The proposed architecture consists of the following stages:
+
+**1. Natural-Language Input**
+
+The process begins with a natural-language description supplied by the user. This may include conversational context, character descriptions, desired actions, poses, objects and environmental details.
+
+**2. Scene Interpretation**
+
+A language model analyses the input and extracts the relevant visual information. This includes identifying characters, their actions, intended body positions, objects and spatial relationships.
+
+The output is converted into a structured representation of the intended scene, rather than relying exclusively on the original text description.
+
+**3. Pose Construction**
+
+The structured instructions are used to construct the desired character poses. This stage will investigate methods such as procedural pose construction, Text-to-Pose techniques and other pose-generation approaches.
+
+The resulting poses can be represented using OpenPose-compatible skeletal keypoints, providing structural guidance for subsequent image generation.
+
+**4. Spatial Conditioning**
+
+Additional structural information may be generated to represent the environment and relationships between characters and objects. Potential techniques include depth maps, segmentation maps and reference images.
+
+This stage is intended to address aspects of scene composition that skeletal pose information alone cannot adequately control.
+
+**5. Conditioned Image Generation**
+
+The resulting structural information is passed to Stable Diffusion 1.5 through ControlNet and other compatible conditioning methods.
+
+The image-generation model combines these structural inputs with descriptive prompts to produce the final character illustration.
+
+**6. Output and Evaluation**
+
+The generated image is returned as the system output and evaluated against the original scene description. Evaluation will focus on pose accuracy, scene adherence, character consistency, visual quality and computational requirements.
+
+The architecture is modular, allowing individual components to be replaced, modified or evaluated independently as the project develops.
+
+
+```mermaid
+flowchart TD
+    A["Natural-language input<br/>Conversational context or scene description"]
+    B["Language model<br/>Scene and pose interpretation"]
+    C["Structured pose instructions<br/>Character, action and body positioning"]
+    D["Pose construction<br/>Procedural methods or Text-to-Pose"]
+    E["OpenPose representation<br/>Skeletal keypoints"]
+    F["SD1.5 + OpenPose ControlNet<br/>Conditioned image generation"]
+    G["Generated character illustration"]
+    H["Evaluation<br/>Pose accuracy, scene adherence and consistency"]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    C --> F
+    F --> G
+    G --> H
+```
+
+
+This is a proposed architecture. The availability, compatibility and effectiveness of individual components will be investigated during implementation and experimentation.
+
+## Proposed Methodology
+
+The project will follow an iterative development and experimental evaluation process. The objective is to develop a modular character pose-generation pipeline and investigate whether specialised pose conditioning can improve the ability of lightweight image-generation models to reproduce complex character positions.
+
+The methodology will be divided into the following stages:
+
+**1. Environment and Model Setup**
+
+Establish a reproducible image-generation environment using Stable Diffusion 1.5 and a compatible OpenPose ControlNet model. Supporting tools and dependencies will be configured to enable pose-guided image generation.
+
+**2. Baseline Establishment**
+
+Generate a collection of character images using conventional text-to-image prompting without pose conditioning. These results will establish a baseline against which subsequent experiments can be compared.
+
+**3. Pose Conditioning Experiments**
+
+Introduce OpenPose and ControlNet into the generation workflow. Test a range of character positions, from relatively simple poses to more complex arrangements involving multiple limbs and body orientations.
+
+Compare the resulting images against the baseline to evaluate whether explicit skeletal guidance improves pose accuracy.
+
+**4. Natural-Language Interpretation**
+
+Integrate a language model to interpret conversational descriptions and extract structured pose instructions. Investigate how reliably these instructions can be translated into suitable skeletal representations.
+
+**5. Pose Construction and Automation**
+
+Investigate methods for converting structured pose instructions into OpenPose-compatible skeletal keypoints. Initial experiments may use manually prepared poses or procedural construction before progressing towards more automated pose generation.
+
+**6. Pipeline Integration**
+
+Combine the language model, pose construction component and image-generation workflow into a modular pipeline. Evaluate the reliability of information transfer between components and identify limitations within the integrated system.
+
+**7. Comparative Evaluation**
+
+Conduct controlled experiments comparing conventional text-to-image generation against pose-conditioned and fully integrated Mosel workflows. Evaluate pose accuracy, adherence to scene descriptions, visual quality, character consistency and computational requirements.
+
+Experimental results, implementation decisions and limitations will be documented throughout development to support reproducibility and future investigation.
