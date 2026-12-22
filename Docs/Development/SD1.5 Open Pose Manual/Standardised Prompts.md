@@ -44,10 +44,4 @@ A young adult female anime character with purple hair, lying on her side across 
 
 A young adult female anime character with green hair, standing in a room. One arm is raised above her head while the other is extended horizontally to her side. Her torso remains upright and her legs are positioned naturally.
 
-### Data Integrity Disclaimer
 
-During the experimental process, the original negative prompt configuration was inadvertently modified. As a result, the exact negative prompt settings used in the initial generations could not be reliably recovered or reproduced.
-
-This represents a limitation in experimental data integrity and reproducibility. The affected generations have been retained, but their original negative prompt configuration cannot be independently verified.
-
-This deviation will be documented when interpreting the results. Future experimental iterations will use preserved configuration records to reduce the risk of similar inconsistencies.
