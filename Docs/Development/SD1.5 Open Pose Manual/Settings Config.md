@@ -36,3 +36,12 @@ This configuration serves as the unconditioned SD1.5 baseline for Mosel.
 - **Generation settings:** All other generation parameters remain fixed throughout the batch.
 
 The same positive prompts, negative prompt and seed allocation will be used across comparison models wherever technically supported. Any model-specific deviations will be documented.
+### Manual Pose Construction Methodology
+
+For this experimental iteration, OpenPose skeletons were manually constructed and adjusted using ComfyUI OpenPose Studio.
+
+Each skeleton was independently positioned to represent the intended pose described in the corresponding standardised prompt. Joint positions, limb orientations and body positioning were adjusted through human judgement to achieve a visually appropriate interpretation of the described action.
+
+These manually constructed skeletons serve as the human-directed reference condition for subsequent comparisons with automated pose-construction methods.
+
+The resulting skeletons are human interpretations of the descriptions rather than objectively defined anatomical ground truth.
