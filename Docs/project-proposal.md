@@ -43,8 +43,6 @@ Mosel aims to address this challenge by exploring the use of specialised conditi
 
 ## Research Motivation
 
-## Research Motivation
-
 This project is motivated by an interest in exploring the engineering possibilities of existing image-generation models rather than relying exclusively on increasingly large and computationally demanding systems.
 
 The rapid development of generative AI has demonstrated the capabilities of large models, but it also raises an interesting engineering question: how much can be achieved by combining smaller models with specialised tools, structured inputs and carefully designed workflows?
@@ -59,46 +57,104 @@ Mosel has two broader objectives beyond its immediate research questions.
 
 **1. Professional Development**
 
-The project aims to demonstrate practical capabilities in AI engineering and applied research through the development of a functional, documented and reproducible system.
+The project aims to demonstrate my practical capabilities in AI engineering and applied research through the development of a functional, documented and reproducible system.
 
 This includes experience in model integration, workflow automation, software development, experimental design, performance evaluation and technical documentation. The project will also provide a public record of development decisions, implementation challenges and experimental findings.
 
+
 **2. Open-Source Contribution**
 
-The project aims to contribute useful tools, models and workflows to the open-source image-generation community, particularly users operating within consumer hardware constraints.
-
-Where technically feasible, components developed during the project will be made publicly available for others to use, modify and improve. This may include pose-generation tools, model components, ComfyUI integrations and supporting documentation.
+The project aims to release its tools, ComfyUI integrations, workflows and documentation for others to use and improve, with a focus on users running consumer hardware.
+Where technically feasible, components developed during the project will be made publicly available for others to use, modify and improve. This may include pose-generation tools, model components, ComfyUI integrations and supporting documentation. I only ask for a mention to the original project
 
 The broader intention is to explore practical ways of making specialised image-generation capabilities more accessible without requiring expensive or enterprise-level hardware.
 
-Both objectives will inform the development of Mosel, ensuring that the project produces not only research findings but also practical engineering experience and potentially reusable open-source contributions.
 ## Central Research Idea
 
-The central idea behind Mosel is to improve the complex pose-generation capabilities of lightweight image-generation models through a modular, context-aware workflow.
+## Central Research Idea
 
-Rather than relying on a single image-generation model to interpret a natural-language description and reproduce every aspect of the requested scene, Mosel proposes dividing the process into specialised stages. Each stage is responsible for a specific task, allowing different models and techniques to contribute where they are most effective.
+The central idea behind Mosel is to investigate whether natural-language descriptions can be reliably translated into structured skeletal representations that can guide character image generation.
 
-The proposed workflow begins with a language model interpreting the user's description and extracting relevant visual information, including character actions, body positions, objects and spatial relationships. This information is then translated into structured instructions that can guide pose construction and other forms of spatial conditioning.
+Rather than relying on an image-generation model to interpret and reproduce complex character poses entirely through text prompts, Mosel proposes separating pose interpretation and construction from the image-generation process.
 
-These instructions are subsequently passed to an image-generation model, such as Stable Diffusion 1.5, using specialised conditioning techniques including OpenPose and ControlNet. The objective is to provide the image-generation model with more explicit structural guidance than conventional text-to-image prompting alone.
+The proposed workflow consists of three primary stages:
 
-By separating interpretation, pose construction and image synthesis, Mosel aims to reduce the burden placed on the image-generation model itself. This approach will be investigated to determine whether specialised components and improved workflow orchestration can compensate for some of the limitations of smaller image-generation models.
+**1. Natural-Language Interpretation**
 
-The project will evaluate this approach experimentally, with particular emphasis on complex character poses, scene adherence, visual consistency and computational requirements.
+A language model analyses a natural-language description and extracts relevant information about the intended character pose.
 
+This includes identifying character actions, body orientation, limb positioning and relationships between individual body parts.
+
+The extracted information is converted into structured pose instructions that can be used by subsequent components.
+
+**2. Automated Pose Construction**
+
+The structured instructions are translated into an OpenPose-compatible skeletal representation.
+
+This stage will investigate two potential approaches:
+
+- **Pose Library and Adjustment:** Select an existing skeletal pose from a predefined library and modify its keypoints to better match the requested description.
+- **Direct Keypoint Generation:** Generate skeletal keypoint coordinates directly from structured pose instructions, without relying on a predefined pose template.
+
+The effectiveness, complexity and practical limitations of these approaches will be investigated experimentally.
+
+Existing Text-to-Pose research and implementations will also be examined. Where a suitable existing implementation can run within the available hardware constraints, it will be included as an additional experimental comparison.
+
+**3. Conditioned Image Generation**
+
+The resulting skeletal representation is passed to Stable Diffusion 1.5 through OpenPose and ControlNet.
+
+The image-generation model uses the skeletal information alongside descriptive prompts to produce the intended character illustration.
+
+This stage provides a means of evaluating whether automatically constructed skeletal representations can successfully guide image generation towards the originally requested pose.
+
+### Research Approach
+
+The project will investigate the proposed workflow through a series of comparative experiments.
+
+Conventional Stable Diffusion 1.5 generation will establish a baseline for evaluating pose accuracy without specialised conditioning. Manually prepared OpenPose skeletons will establish what the image-generation model can achieve when supplied with an appropriately constructed pose representation.
+
+These results will be compared against the automated Mosel workflow to determine how effectively natural-language interpretation and automated pose construction can reproduce the intended skeletal positions.
+
+Where technically feasible, an existing Text-to-Pose implementation will also be tested to provide a comparison against an independently developed approach. Krea 2 Turbo will serve as an additional general-purpose generation baseline.
+
+### Pose Evaluation and Validation
+
+Each test scenario will begin with a natural-language description from which a predefined checklist of pose requirements will be created before generation.
+
+For example, a description of a seated character might produce the following requirements:
+
+- Left leg crossed over right leg.
+- Right arm reaching forward.
+- Torso leaning slightly forward.
+- Head facing towards the intended direction.
+
+The checklist will be used to evaluate both the constructed skeletal representation and the final generated image.
+
+Automated skeletons will be rendered into visual representations and assessed against the checklist through human evaluation. The same requirements will then be used to assess the generated character illustration.
+
+This approach allows the project to distinguish between errors introduced during natural-language interpretation and pose construction, and errors introduced during image generation.
+
+### Measuring Success
+
+The primary objective is to determine how much of the performance gap between conventional text-to-image generation and manually conditioned image generation can be closed through automated pose construction.
+
+Conventional Stable Diffusion 1.5 will establish the baseline, while manually prepared OpenPose skeletons will provide a reference for what can be achieved with suitable structural guidance.
+
+The automated Mosel workflow will be evaluated against the original natural-language description, rather than against its own generated skeleton.
+
+Success will therefore be measured by the extent to which automated pose construction approaches the pose accuracy achieved using manually prepared skeletons, while reducing the need for manual intervention.
+
+The project will also document cases where automated interpretation or skeletal construction fails, providing insight into the limitations of the proposed approach.
+
+Through this investigation, Mosel aims to evaluate both the feasibility of automated natural-language-to-pose translation and its practical contribution to character image generation.
 ## Proposed Research Questions
 
 The project will investigate the following research questions:
 
-1. **Pose Accuracy:** To what extent can OpenPose and ControlNet improve the accuracy of complex character poses in lightweight image-generation models?
-
-2. **Natural-Language Interpretation:** Can a language model reliably translate conversational descriptions into structured visual instructions suitable for image generation?
-
-3. **Spatial Relationships:** Can specialised conditioning techniques improve the representation of spatial relationships and interactions between characters, furniture and other objects?
-
-4. **Character Consistency:** Can modular generation workflows maintain a character's visual appearance across different poses, scenes and compositions?
-
-5. **Computational Efficiency:** Can a lightweight image-generation model, supported by specialised components, achieve better practical results relative to its computational requirements than conventional generation approaches?
+- How reliably can natural-language descriptions be translated into OpenPose-compatible skeletal representations?
+- How effectively can those representations improve the accuracy of generated character poses?
+  
 ## Proposed Architecture
 
 Mosel is proposed as a modular image-generation pipeline consisting of several specialised components. Each component is responsible for a distinct stage of the generation process, allowing the system to interpret scene descriptions, construct structural guidance and generate images through a coordinated workflow.
