@@ -4,17 +4,19 @@
 ## Research area: 
 Applied AI, image generation, computer vision and software engineering.
 
-
 ## Abstract
 
-Mosel (Model and Muse) is an independent applied AI research and engineering project exploring the capabilities of lightweight image-generation models, with a particular focus on Stable Diffusion 1.5 (SD1.5).
+Mosel (Model and Muse) is an independent applied AI engineering and research project investigating the translation of natural-language descriptions into skeletal pose representations for character image generation.
 
-The project investigates whether specialised tools and modular workflows can improve the accuracy, consistency, controllability and computational efficiency of character image generation, particularly when dealing with complex poses and interactions with surrounding objects.
+The project focuses on two primary research questions: how reliably can natural-language descriptions be converted into OpenPose-compatible skeletal representations, and how effectively can these representations improve the accuracy of complex character poses in lightweight image-generation models?
 
-The proposed approach combines language models for natural-language scene interpretation, pose-generation techniques such as OpenPose, spatial conditioning, and image synthesis through SD1.5 and ControlNet. By separating these processes into specialised stages, the project aims to reduce reliance on conventional text-to-image prompting and provide greater control over the resulting compositions.
+The proposed approach uses a language model to interpret pose descriptions and a pose-construction component to generate the corresponding skeletal keypoints. Two potential construction methods will be investigated: modifying existing poses from a predefined library and generating keypoints directly from structured instructions. The resulting representations will be used to condition Stable Diffusion 1.5 through OpenPose and ControlNet.
 
-A series of comparative experiments will evaluate conventional image generation against increasingly structured workflows, examining pose accuracy, scene adherence, character consistency, visual quality and computational requirements.
+A series of comparative experiments will evaluate conventional image generation, manually conditioned generation and automated pose conditioning. An additional general-purpose image-generation model and existing Text-to-Pose approaches will be considered as comparison points where technically feasible.
 
+The project will assess pose accuracy through human evaluation and automated pose analysis, alongside anatomical realism and computational efficiency. Particular attention will be given to determining how closely automated pose construction approaches the results achievable using manually prepared skeletal representations.
+
+Mosel aims to produce a documented and reproducible experimental system, investigate practical approaches to automated pose construction, and contribute useful tools and implementations to the open-source image-generation community, particularly users operating on consumer hardware.
 ## Background
 
 Modern image-generation systems have made significant advances in producing detailed and visually compelling images from natural-language descriptions. Diffusion-based models, particularly Stable Diffusion and its successors, have made image synthesis increasingly accessible through open models, community-developed checkpoints and specialised extensions.
@@ -156,118 +158,145 @@ The project will investigate the following research questions:
   
 ## Proposed Architecture
 
-Mosel is proposed as a modular image-generation pipeline consisting of several specialised components. Each component is responsible for a distinct stage of the generation process, allowing the system to interpret scene descriptions, construct structural guidance and generate images through a coordinated workflow.
+Mosel is proposed as a modular natural-language-to-pose generation pipeline. Its primary purpose is to translate descriptive pose instructions into structured skeletal representations that can guide image generation.
 
 The proposed architecture consists of the following stages:
 
 **1. Natural-Language Input**
 
-The process begins with a natural-language description supplied by the user. This may include conversational context, character descriptions, desired actions, poses, objects and environmental details.
+The process begins with a natural-language description of the intended character pose.
 
-**2. Scene Interpretation**
+**2. Pose Interpretation**
 
-A language model analyses the input and extracts the relevant visual information. This includes identifying characters, their actions, intended body positions, objects and spatial relationships.
+A language model analyses the description and extracts relevant information, including character actions, body orientation, limb positioning and relationships between individual body parts.
 
-The output is converted into a structured representation of the intended scene, rather than relying exclusively on the original text description.
+The output is converted into structured pose instructions.
 
 **3. Pose Construction**
 
-The structured instructions are used to construct the desired character poses. This stage will investigate methods such as procedural pose construction, Text-to-Pose techniques and other pose-generation approaches.
+The structured instructions are used to construct the desired character pose. Two approaches will be investigated:
 
-The resulting poses can be represented using OpenPose-compatible skeletal keypoints, providing structural guidance for subsequent image generation.
+- Procedural modification of existing poses from a predefined library.
+- Direct generation of skeletal keypoints from structured instructions.
 
-**4. Spatial Conditioning**
+**4. OpenPose Representation**
 
-Additional structural information may be generated to represent the environment and relationships between characters and objects. Potential techniques include depth maps, segmentation maps and reference images.
+The constructed pose is converted into an OpenPose-compatible skeletal representation containing the required body keypoints.
 
-This stage is intended to address aspects of scene composition that skeletal pose information alone cannot adequately control.
+The resulting skeleton will be rendered for inspection and evaluated against the original pose requirements.
 
 **5. Conditioned Image Generation**
 
-The resulting structural information is passed to Stable Diffusion 1.5 through ControlNet and other compatible conditioning methods.
+The skeletal representation is passed to Stable Diffusion 1.5 through OpenPose ControlNet.
 
-The image-generation model combines these structural inputs with descriptive prompts to produce the final character illustration.
+The original descriptive prompt is also supplied to the image-generation model to guide character appearance and scene content.
 
 **6. Output and Evaluation**
 
-The generated image is returned as the system output and evaluated against the original scene description. Evaluation will focus on pose accuracy, scene adherence, character consistency, visual quality and computational requirements.
+The generated character illustration is evaluated against the original natural-language description and its predefined pose requirements.
 
-The architecture is modular, allowing individual components to be replaced, modified or evaluated independently as the project develops.
+Evaluation focuses on pose accuracy, anatomical realism and computational efficiency.
 
+The architecture is modular, allowing individual components to be replaced, modified or evaluated independently as development progresses.
+
+The availability, compatibility and effectiveness of individual components will be investigated during implementation and experimentation.
+
+### Proposed Workflow
 
 ```mermaid
 flowchart TD
-    A["Natural-language input<br/>Conversational context or scene description"]
-    B["Language model<br/>Scene and pose interpretation"]
-    C["Structured pose instructions<br/>Character, action and body positioning"]
-    D["Pose construction<br/>Procedural methods or Text-to-Pose"]
+    A["Natural-language input<br/>Single pose description"]
+    B["Language model<br/>Pose interpretation"]
+    C["Structured pose instructions<br/>Body positioning and actions"]
+    D["Pose construction<br/>Library adjustment or direct keypoint generation"]
     E["OpenPose representation<br/>Skeletal keypoints"]
     F["SD1.5 + OpenPose ControlNet<br/>Conditioned image generation"]
     G["Generated character illustration"]
-    H["Evaluation<br/>Pose accuracy, scene adherence and consistency"]
+    H["Evaluation<br/>Pose accuracy and anatomical realism"]
 
     A --> B
     B --> C
     C --> D
     D --> E
     E --> F
-    C --> F
+    C -->|Text prompt| F
     F --> G
     G --> H
 ```
 
-
-This is a proposed architecture. The availability, compatibility and effectiveness of individual components will be investigated during implementation and experimentation.
-
+The architecture represents the proposed initial implementation. Conversational integration and broader spatial conditioning are reserved for later development phases.
 ## Proposed Methodology
 
-The project will follow an iterative development and experimental evaluation process. The objective is to develop a modular character pose-generation pipeline and investigate whether specialised pose conditioning can improve the ability of lightweight image-generation models to reproduce complex character positions.
+The project will follow an iterative development and experimental evaluation process. The objective is to develop a modular natural-language-to-pose generation pipeline and investigate whether automated skeletal construction can approach the pose accuracy achievable through manually prepared OpenPose representations.
 
 The methodology will be divided into the following stages:
 
 **1. Environment and Model Setup**
 
-Establish a reproducible image-generation environment using Stable Diffusion 1.5 and a compatible OpenPose ControlNet model. Supporting tools and dependencies will be configured to enable pose-guided image generation.
+Establish a reproducible image-generation environment using Stable Diffusion 1.5, ComfyUI and a compatible OpenPose ControlNet model.
+
+Configure Krea 2 Turbo as an additional general-purpose comparison model. Model versions, quantisation formats, dependencies and configurations will be documented.
 
 **2. Baseline Establishment**
 
-Generate a collection of character images using conventional text-to-image prompting without pose conditioning. These results will establish a baseline against which subsequent experiments can be compared.
+Generate a collection of character images using conventional text-to-image prompting without pose conditioning.
 
-**3. Pose Conditioning Experiments**
+These results will establish the baseline for evaluating pose accuracy without explicit skeletal guidance.
 
-Introduce OpenPose and ControlNet into the generation workflow. Test a range of character positions, from relatively simple poses to more complex arrangements involving multiple limbs and body orientations.
+**3. Manual Pose Conditioning**
 
-Compare the resulting images against the baseline to evaluate whether explicit skeletal guidance improves pose accuracy.
+Introduce OpenPose and ControlNet into the SD1.5 generation workflow.
 
-**4. Natural-Language Interpretation**
+Manually prepared skeletons will be used to guide image generation across the predefined test scenarios. This establishes the performance achievable when the intended skeletal representation is supplied directly.
 
-Integrate a language model to interpret conversational descriptions and extract structured pose instructions. Investigate how reliably these instructions can be translated into suitable skeletal representations.
+**4. Automated Pose Construction**
 
-**5. Pose Construction and Automation**
+Investigate methods for translating natural-language descriptions into structured pose instructions and OpenPose-compatible skeletal representations.
 
-Investigate methods for converting structured pose instructions into OpenPose-compatible skeletal keypoints. Initial experiments may use manually prepared poses or procedural construction before progressing towards more automated pose generation.
+Two potential approaches will be explored:
 
-**6. Pipeline Integration**
+- Selecting and modifying poses from a predefined library.
+- Generating skeletal keypoints directly from structured instructions.
 
-Combine the language model, pose construction component and image-generation workflow into a modular pipeline. Evaluate the reliability of information transfer between components and identify limitations within the integrated system.
+Where feasible, existing Text-to-Pose implementations will also be investigated and tested as an additional comparison.
 
-**7. Comparative Evaluation**
+**5. Pipeline Integration and Comparative Evaluation**
 
-Conduct comparative experiments between conventional text-to-image generation, pose-conditioned generation and the fully integrated Mosel workflow.
+Integrate the language interpretation, pose construction and image-generation components into the automated Mosel workflow.
 
-Where technically feasible, experiments will use identical image resolutions and equivalent scene requirements. However, model-specific configurations, including sampling steps, guidance scales and prompting conventions, will be retained to reflect the intended operation of each generation system.
+The initial experimental test set will target ten distinct natural-language pose descriptions, with ten generated images per description for each primary generation approach.
 
-Rather than forcing identical settings across fundamentally different models, the evaluation will focus on the quality of their outputs relative to the same underlying tasks. Within-model experiments will additionally be conducted to isolate the contribution of individual components, particularly OpenPose conditioning.
+The four primary approaches will be:
 
-Evaluation will consider pose accuracy, adherence to scene descriptions, visual quality, character consistency and computational requirements. Model configurations and experimental conditions will be documented to support reproducibility.
+- A — Krea 2 Turbo.
+- B — Conventional SD1.5.
+- C — SD1.5 with manually prepared OpenPose conditioning.
+- D — SD1.5 with automated Mosel pose conditioning.
 
-Experimental results, implementation decisions and limitations will be documented throughout development to support reproducibility and future investigation.
+Each description will have a predefined checklist of pose requirements, established before generation. The same checklist will be used to evaluate the constructed skeletons and final generated images.
 
+Results will be compared using human pose assessment, automated pose analysis, anatomical realism and computational efficiency.
+
+The primary measure of success will be the proportion of the pose-accuracy gap between conventional SD1.5 and manually conditioned SD1.5 that is closed by the automated Mosel workflow.
+
+**6. Application Integration and Demonstration**
+
+Investigate integrating the completed Mosel pipeline with a character interaction frontend, such as SillyTavern.
+
+This phase will explore extracting relevant character actions and scene information from conversational context, translating them into structured pose instructions and returning generated illustrations to the frontend.
+
+**7. Spatial Relationship Exploration**
+
+Investigate methods for improving the spatial relationships between characters and their surrounding environments.
+
+Potential areas include character positioning relative to furniture, interactions with objects and additional conditioning techniques.
+
+This phase will remain outside the initial research implementation and serve as a potential future extension.
+
+Throughout development, implementation decisions, experimental configurations, unsuccessful approaches and technical limitations will be documented to support reproducibility.
 ## Experimental Variables
 
-To ensure meaningful comparisons between the different generation approaches, experiments will distinguish between independent variables, dependent variables and controlled variables.
-
-The methodology will account for differences between general-purpose and specialised image-generation systems. Rather than forcing identical configurations across different models, each system will be evaluated using settings appropriate to its intended operation.
+To ensure meaningful comparisons between generation approaches, experiments will distinguish between independent variables, dependent variables and controlled variables.
 
 ### Independent Variables
 
@@ -275,10 +304,13 @@ The primary independent variable is the image-generation approach being evaluate
 
 | Approach | Configuration |
 |---|---|
-| **A — General-purpose generation** |Krea-2-Turbo-Q4_K_M, using its recommended generation settings and prompting conventions. |
+| **A — General-purpose generation** | Quantized Krea 2 Turbo using its intended generation settings and descriptive prompting conventions. |
 | **B — Conventional SD1.5** | Stable Diffusion 1.5 using conventional text-to-image prompting without pose conditioning. |
-| **C — Pose-conditioned SD1.5** | Stable Diffusion 1.5 using manually supplied OpenPose skeletons and ControlNet. |
-| **D — Mosel** | Integrated workflow using language-model interpretation, structured pose instructions, pose construction and OpenPose-conditioned image generation. |
+| **C — Manual OpenPose** | Stable Diffusion 1.5 using manually prepared OpenPose skeletons and ControlNet. |
+| **D — Automated Mosel** | Stable Diffusion 1.5 using language-model interpretation, automated pose construction and OpenPose ControlNet. |
+| **E — Existing Text-to-Pose** | An existing implementation, included where compatible with the available hardware and experimental setup. |
+
+Approach E will be treated as an additional comparison rather than a prerequisite for the primary experiment.
 
 ### Dependent Variables
 
@@ -286,11 +318,9 @@ The dependent variables are the measurable outcomes used to evaluate each approa
 
 | Variable | Evaluation |
 |---|---|
-| **Pose accuracy** | How closely the generated character's body position matches the intended pose. |
-| **Scene adherence** | How accurately the generated image follows the requested scene description. |
-| **Visual quality** | Overall image quality, including anatomy, detail and visual coherence. |
-| **Character consistency** | How reliably the character's visual appearance is maintained across different scenes. |
-| **Generation efficiency** | Generation time and computational resources required to produce an image. |
+| **Pose accuracy** | Human checklist scoring and automated pose analysis against the original intended pose. |
+| **Anatomical realism** | Human assessment of anatomical plausibility, proportional consistency and visible distortions. |
+| **Computational efficiency** | Generation time, total pipeline execution time and peak memory consumption where measurable. |
 
 ### Controlled Variables
 
@@ -298,61 +328,71 @@ The following conditions will be kept consistent wherever technically feasible:
 
 | Variable | Control |
 |---|---|
-| Scene requirements | The same underlying scene descriptions and intended poses will be used across approaches. |
+| Test descriptions | The same ten natural-language descriptions will be used across the primary approaches. |
+| Generation count | Ten images per description per approach, subject to practical feasibility. |
 | Image resolution | The same output dimensions will be used wherever supported. |
-| Evaluation criteria | All approaches will be assessed using the same evaluation criteria. |
-| Test scenarios | A predefined collection of scenes and character poses will be used. |
-| Character descriptions | Consistent textual descriptions of character appearance will be supplied where applicable. No image references will be provided. |
+| Evaluation criteria | All approaches will be assessed using the same pose requirements and evaluation criteria. |
+| Character descriptions | Consistent textual descriptions will be supplied where applicable. No image references will be provided. |
 | Hardware environment | Hardware configurations and resource allocation will be documented for each experiment. |
 
 ### Model-Specific Configurations
 
 Sampling steps, guidance scales, prompting conventions and other model-specific parameters will not be artificially standardised across different generation systems.
 
-Each model will be configured according to its recommended settings or experimentally established operating conditions. These configurations will be recorded to ensure that results can be reproduced.
+Each model will be configured according to its recommended settings or experimentally established operating conditions. These configurations will be recorded to support reproducibility.
 
-Additional within-model experiments will be conducted where appropriate. For example, conventional SD1.5 generation will be compared directly against SD1.5 with OpenPose conditioning while keeping the underlying generation settings consistent.
+Within-model experiments will be used to isolate the contribution of individual components. In particular, conventional SD1.5 generation will be compared directly against SD1.5 with manual OpenPose conditioning while keeping the underlying generation settings consistent.
 
-This distinction allows the project to evaluate both the practical performance of different generation approaches and the individual contribution of specialised conditioning techniques.
-
+The primary B–C–D comparison will use pose accuracy as its central measurement. Krea 2 Turbo and any existing Text-to-Pose implementation will provide additional context rather than being included in the manual-versus-automated gap calculation.
 ## Evaluation Criteria
 
-The effectiveness of Mosel will be evaluated through comparative experiments, with the primary objective of determining whether specialised pose conditioning improves the accuracy of complex character poses in lightweight image-generation models.
+The effectiveness of Mosel will be evaluated through comparative experiments, with the primary objective of determining how effectively automated pose construction can approach the pose accuracy achievable through manually prepared skeletal representations.
 
-Evaluation will focus on four criteria, with pose accuracy receiving the greatest emphasis.
+Evaluation will focus on three primary criteria.
 
 ### 1. Pose Accuracy (Primary Criterion)
 
-Pose accuracy is the central evaluation metric of the project. It measures how closely generated characters reproduce the intended body positions, movements and orientations described in the input.
+Pose accuracy is the central evaluation metric of the project. It measures how closely generated characters reproduce the intended body positions, movements and orientations described in the original natural-language input.
 
-Pose accuracy will be assessed through two complementary methods:
+Pose accuracy will be assessed through two complementary methods.
 
 **Human Evaluation**
 
-Generated images will be assessed against predefined pose requirements. Evaluators will judge whether specific aspects of the intended pose have been successfully reproduced.
+Each test description will be converted into a predefined checklist of individual pose requirements before any images or skeletal representations are generated.
 
-A scoring rubric will be developed to assess individual pose requirements, such as limb placement, body orientation and overall posture.
+For example, a description of a seated character might produce the following requirements:
 
-Where practical, multiple evaluators will be used to reduce individual bias. If the project is evaluated by a single researcher, this limitation will be documented.
+| Pose requirement | Score |
+|---|---:|
+| Left leg crossed over right leg | 0–2 |
+| Right arm reaching forward | 0–2 |
+| Torso leaning forward | 0–2 |
+| Head facing the intended direction | 0–2 |
+| Correct overall seated posture | 0–2 |
+| **Total** | **/10** |
+
+Each requirement will receive:
+- **0:** Absent or incorrect.
+- **1:** Partially achieved.
+- **2:** Correctly achieved.
+
+The same checklist will be used to evaluate the rendered skeletal representation and the final generated image.
+
+Where practical, image evaluators will be blinded to the generation approach to reduce potential assessment bias. If evaluation is conducted by a single researcher, this limitation will be documented.
 
 **Automated Pose Analysis**
 
 Pose-estimation tools will be investigated to identify skeletal keypoints in generated images. Where detection is sufficiently reliable, these keypoints will be compared against the intended pose representation.
 
-Analysis may include:
+Analysis may include relative joint positioning, joint angles and limb orientation.
 
-- Relative positioning of major body joints.
-- Joint angles and limb orientation.
-- Correspondence between intended and detected body positions.
-
-Automated measurements will be treated as supporting evidence rather than absolute ground truth, particularly when dealing with stylised illustrations, unusual poses or partially obscured body parts.
+Automated measurements will be treated as supporting evidence rather than absolute ground truth. Failed or unreliable pose detections will be recorded separately rather than automatically classified as incorrect poses.
 
 ### 2. Anatomical Realism
 
 This criterion evaluates whether generated characters exhibit physically plausible human anatomy, independently of whether they reproduce the intended pose.
 
 Assessment will consider:
-
 - Proportional consistency between limbs and torso.
 - Plausible joint placement and articulation.
 - Anatomical coherence of hands, arms and legs.
@@ -360,40 +400,65 @@ Assessment will consider:
 
 The objective is not to enforce identical body proportions across generations, but to assess whether the resulting anatomy appears coherent and realistic.
 
-### 3. Character Consistency
-
-Character consistency evaluates how reliably each approach maintains a character's described visual appearance across different poses and scenes.
-
-Assessment will consider:
-
-- Consistency of hair, clothing and other identifying features.
-- Preservation of described character attributes.
-- Unintended changes in appearance between generations.
-
-Character consistency will be assessed using textual descriptions rather than image-reference conditioning. It is a secondary objective of the project rather than its primary research focus.
-
-### 4. Computational Efficiency
+### 3. Computational Efficiency
 
 This criterion evaluates the computational resources and processing time required by each generation approach.
 
 Measurements will include:
-
 - Image-generation time.
 - Total pipeline execution time.
 - Peak memory consumption where measurable.
 - Additional computational overhead introduced by language-model interpretation and pose construction.
 
-The distinction between image-generation time and total pipeline execution time will be maintained to account for the additional processing required by the integrated Mosel workflow.
+The distinction between image-generation time and total pipeline execution time will be maintained to account for the additional processing required by Mosel.
 
-### Comparative Assessment
+### Comparative Assessment and Success Measurement
 
-Results will be compared across the different generation approaches using the same underlying scene requirements and evaluation criteria.
+The primary comparison will use three Stable Diffusion 1.5 configurations:
 
-Multiple generations will be produced for each test scenario where practical, reducing the influence of individual generation outcomes.
+- **B — Conventional SD1.5:** Establishes the baseline without pose conditioning.
+- **C — Manual OpenPose:** Establishes the performance achievable using manually prepared skeletal guidance.
+- **D — Automated Mosel:** Measures the performance of the automated natural-language-to-pose workflow.
 
-Quantitative measurements will be supplemented by human assessment and documented observations. Results will be analysed to determine whether specialised pose conditioning improves pose accuracy, whether anatomical realism is maintained, and whether any improvements introduce trade-offs in character consistency or computational efficiency.
+The primary success measure will be the proportion of the performance gap between B and C that is closed by D.
 
-The primary measure of success will be an improvement in pose adherence, supported by automated analysis and human evaluation.
+The calculation will use the average pose adherence scores obtained from the same test scenarios. Results will also report the individual scores for B, C and D, ensuring that the gap-closure percentage is not presented without its underlying measurements.
+
+Krea 2 Turbo and any feasible existing Text-to-Pose implementation will provide additional comparison points. They will be reported separately from the primary B–C–D gap-closure calculation.
+
+Multiple generations will be produced for each test description to account for variation between outputs. Quantitative measurements will be supplemented by human assessment and documented observations.
+
+The project will investigate whether automated pose construction can approach the pose accuracy achieved through manual skeletal guidance, while reducing the need for manual intervention.
+
+### Quantifying Pose Accuracy and Gap Closure
+
+The primary research objective is to determine how closely automated pose construction can approach the pose accuracy achievable through manually prepared skeletal representations.
+
+This will be measured by comparing three Stable Diffusion 1.5 configurations:
+
+- **B — Conventional SD1.5:** Establishes the baseline without pose conditioning.
+- **C — Manual OpenPose:** Establishes the performance achievable using manually prepared skeletal guidance.
+- **D — Automated Mosel:** Measures the performance of automated natural-language interpretation and pose construction.
+
+The proportion of the performance gap closed by the automated workflow will be calculated using the following formula:
+
+**Gap Closure (%) = [(D - B) / (C - B)] × 100**
+
+Where:
+
+- \(B\) represents the average pose accuracy score from conventional SD1.5.
+- \(C\) represents the average pose accuracy score from manually conditioned SD1.5.
+- \(D\) represents the average pose accuracy score from automated Mosel.
+
+For example, if conventional SD1.5 achieves an average score of 4/10, manual OpenPose achieves 9/10, and automated Mosel achieves 7/10, the automated workflow has closed 60% of the performance gap.
+
+A result of 100% indicates that automated Mosel has matched the average pose accuracy of manual conditioning. A result above 100% indicates that it has exceeded that reference.
+
+This measurement will use pose accuracy scores evaluated against the original natural-language descriptions and their predefined pose requirements, rather than against the skeletons produced by the automated system.
+
+The individual scores for B, C and D will also be reported alongside the gap-closure percentage. If the manual conditioning baseline does not outperform conventional generation, the gap-closure measurement will be considered undefined or uninformative for that experiment.
+
+This provides a measurable indication of how effectively automated pose construction approaches the results achievable through manual intervention.
 
 ## Development Phases
 
@@ -529,3 +594,29 @@ Potential future extensions include:
 - Integrating Mosel with conversational applications such as SillyTavern.
 
 These extensions will be considered as the project develops and will depend on the findings and technical feasibility of the initial experiments.
+
+## Related Work
+
+Research into controllable image generation has produced several approaches for translating additional structural information into guidance for image-generation models. ControlNet and related conditioning techniques demonstrate how skeletal representations can provide explicit control over human positioning during image synthesis.
+
+More recently, research has explored using language models to translate natural-language descriptions directly into skeletal keypoints.
+
+### PointT2I
+
+PointT2I, introduced by Lee, Lee and Kang, is a particularly relevant example of this approach.
+
+The framework uses a language model to generate human pose keypoints from textual descriptions. These keypoints are subsequently converted into pose guidance for image generation. The framework also incorporates a feedback system intended to improve alignment between the original description, generated skeleton and final image.
+
+This work is closely related to Mosel's central research question and establishes that language-model-based pose construction has already been investigated.
+
+Mosel will examine PointT2I and related Text-to-Pose approaches to identify existing methods, implementation requirements and potential opportunities for further experimentation.
+
+Where technically feasible, an existing implementation will be tested as an additional comparison. Particular consideration will be given to computational requirements, compatibility with consumer hardware and integration with the proposed SD1.5 and OpenPose workflow.
+
+### Research Direction
+
+Rather than assuming that natural-language-to-pose translation is an unexplored problem, Mosel will investigate how existing approaches can be adapted, evaluated and potentially extended within a lightweight, modular image-generation pipeline.
+
+The project will place particular emphasis on practical implementation, pose-construction methods, reproducible evaluation and accessibility for users operating on consumer hardware.
+
+The intended contribution will be established through the implementation and experimental findings rather than through an assumption of methodological novelty.
