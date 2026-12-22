@@ -69,7 +69,6 @@ Where technically feasible, components developed during the project will be made
 
 The broader intention is to explore practical ways of making specialised image-generation capabilities more accessible without requiring expensive or enterprise-level hardware.
 
-## Central Research Idea
 
 ## Central Research Idea
 
