@@ -43,14 +43,35 @@ Mosel aims to address this challenge by exploring the use of specialised conditi
 
 ## Research Motivation
 
+## Research Motivation
+
 This project is motivated by an interest in exploring the engineering possibilities of existing image-generation models rather than relying exclusively on increasingly large and computationally demanding systems.
 
 The rapid development of generative AI has demonstrated the capabilities of large models, but it also raises an interesting engineering question: how much can be achieved by combining smaller models with specialised tools, structured inputs and carefully designed workflows?
 
 Mosel provides an opportunity to investigate this question through practical experimentation. By using Stable Diffusion 1.5 as a starting point, the project will explore whether improvements in scene interpretation, pose conditioning and workflow orchestration can compensate for some of the limitations of conventional image generation.
 
-Beyond the immediate goal of improving character scene generation, the project aims to develop practical experience in applied AI engineering, model integration, experimentation and reproducible technical documentation. Both successful approaches and unsuccessful experiments will be documented to establish what works, what does not, and where the limitations remain.
+Beyond the immediate research objectives, Mosel also serves as an opportunity to develop practical experience in applied AI engineering, model integration, experimentation and reproducible technical documentation.
 
+### Broader Project Objectives
+
+Mosel has two broader objectives beyond its immediate research questions.
+
+**1. Professional Development**
+
+The project aims to demonstrate practical capabilities in AI engineering and applied research through the development of a functional, documented and reproducible system.
+
+This includes experience in model integration, workflow automation, software development, experimental design, performance evaluation and technical documentation. The project will also provide a public record of development decisions, implementation challenges and experimental findings.
+
+**2. Open-Source Contribution**
+
+The project aims to contribute useful tools, models and workflows to the open-source image-generation community, particularly users operating within consumer hardware constraints.
+
+Where technically feasible, components developed during the project will be made publicly available for others to use, modify and improve. This may include pose-generation tools, model components, ComfyUI integrations and supporting documentation.
+
+The broader intention is to explore practical ways of making specialised image-generation capabilities more accessible without requiring expensive or enterprise-level hardware.
+
+Both objectives will inform the development of Mosel, ensuring that the project produces not only research findings but also practical engineering experience and potentially reusable open-source contributions.
 ## Central Research Idea
 
 The central idea behind Mosel is to improve the complex pose-generation capabilities of lightweight image-generation models through a modular, context-aware workflow.
