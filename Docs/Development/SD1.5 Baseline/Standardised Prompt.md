@@ -22,7 +22,7 @@ A young adult female anime character with brown hair, sitting on a wooden chair 
 
 ### Prompt 05 — Kneeling
 
-A young adult female anime character with blue hair, kneeling on the floor beside an open chest. Her upper body leans slightly forward as she examines its contents.
+A young adult female anime character with blue hair, kneeling on the floor beside an open storage chest (storage had to be added to chest XD). Her upper body leans slightly forward as she examines its contents.
 
 ### Prompt 06 — Reaching overhead
 
