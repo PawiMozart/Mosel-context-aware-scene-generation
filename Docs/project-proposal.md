@@ -177,6 +177,225 @@ Combine the language model, pose construction component and image-generation wor
 
 **7. Comparative Evaluation**
 
-Conduct controlled experiments comparing conventional text-to-image generation against pose-conditioned and fully integrated Mosel workflows. Evaluate pose accuracy, adherence to scene descriptions, visual quality, character consistency and computational requirements.
+Conduct comparative experiments between conventional text-to-image generation, pose-conditioned generation and the fully integrated Mosel workflow.
+
+Where technically feasible, experiments will use identical image resolutions and equivalent scene requirements. However, model-specific configurations, including sampling steps, guidance scales and prompting conventions, will be retained to reflect the intended operation of each generation system.
+
+Rather than forcing identical settings across fundamentally different models, the evaluation will focus on the quality of their outputs relative to the same underlying tasks. Within-model experiments will additionally be conducted to isolate the contribution of individual components, particularly OpenPose conditioning.
+
+Evaluation will consider pose accuracy, adherence to scene descriptions, visual quality, character consistency and computational requirements. Model configurations and experimental conditions will be documented to support reproducibility.
 
 Experimental results, implementation decisions and limitations will be documented throughout development to support reproducibility and future investigation.
+
+## Experimental Variables
+
+To ensure meaningful comparisons between the different generation approaches, experiments will distinguish between independent variables, dependent variables and controlled variables.
+
+The methodology will account for differences between general-purpose and specialised image-generation systems. Rather than forcing identical configurations across different models, each system will be evaluated using settings appropriate to its intended operation.
+
+### Independent Variables
+
+The primary independent variable is the image-generation approach being evaluated.
+
+| Approach | Configuration |
+|---|---|
+| **A — General-purpose generation** |Krea-2-Turbo-Q4_K_M, using its recommended generation settings and prompting conventions. |
+| **B — Conventional SD1.5** | Stable Diffusion 1.5 using conventional text-to-image prompting without pose conditioning. |
+| **C — Pose-conditioned SD1.5** | Stable Diffusion 1.5 using manually supplied OpenPose skeletons and ControlNet. |
+| **D — Mosel** | Integrated workflow using language-model interpretation, structured pose instructions, pose construction and OpenPose-conditioned image generation. |
+
+### Dependent Variables
+
+The dependent variables are the measurable outcomes used to evaluate each approach.
+
+| Variable | Evaluation |
+|---|---|
+| **Pose accuracy** | How closely the generated character's body position matches the intended pose. |
+| **Scene adherence** | How accurately the generated image follows the requested scene description. |
+| **Visual quality** | Overall image quality, including anatomy, detail and visual coherence. |
+| **Character consistency** | How reliably the character's visual appearance is maintained across different scenes. |
+| **Generation efficiency** | Generation time and computational resources required to produce an image. |
+
+### Controlled Variables
+
+The following conditions will be kept consistent wherever technically feasible:
+
+| Variable | Control |
+|---|---|
+| Scene requirements | The same underlying scene descriptions and intended poses will be used across approaches. |
+| Image resolution | The same output dimensions will be used wherever supported. |
+| Evaluation criteria | All approaches will be assessed using the same evaluation criteria. |
+| Test scenarios | A predefined collection of scenes and character poses will be used. |
+| Character descriptions | Consistent textual descriptions of character appearance will be supplied where applicable. No image references will be provided. |
+| Hardware environment | Hardware configurations and resource allocation will be documented for each experiment. |
+
+### Model-Specific Configurations
+
+Sampling steps, guidance scales, prompting conventions and other model-specific parameters will not be artificially standardised across different generation systems.
+
+Each model will be configured according to its recommended settings or experimentally established operating conditions. These configurations will be recorded to ensure that results can be reproduced.
+
+Additional within-model experiments will be conducted where appropriate. For example, conventional SD1.5 generation will be compared directly against SD1.5 with OpenPose conditioning while keeping the underlying generation settings consistent.
+
+This distinction allows the project to evaluate both the practical performance of different generation approaches and the individual contribution of specialised conditioning techniques.
+
+## Evaluation Criteria
+
+The effectiveness of Mosel will be evaluated through comparative experiments, with the primary objective of determining whether specialised pose conditioning improves the accuracy of complex character poses in lightweight image-generation models.
+
+Evaluation will focus on four criteria, with pose accuracy receiving the greatest emphasis.
+
+### 1. Pose Accuracy (Primary Criterion)
+
+Pose accuracy is the central evaluation metric of the project. It measures how closely generated characters reproduce the intended body positions, movements and orientations described in the input.
+
+Pose accuracy will be assessed through two complementary methods:
+
+**Human Evaluation**
+
+Generated images will be assessed against predefined pose requirements. Evaluators will judge whether specific aspects of the intended pose have been successfully reproduced.
+
+A scoring rubric will be developed to assess individual pose requirements, such as limb placement, body orientation and overall posture.
+
+Where practical, multiple evaluators will be used to reduce individual bias. If the project is evaluated by a single researcher, this limitation will be documented.
+
+**Automated Pose Analysis**
+
+Pose-estimation tools will be investigated to identify skeletal keypoints in generated images. Where detection is sufficiently reliable, these keypoints will be compared against the intended pose representation.
+
+Analysis may include:
+
+- Relative positioning of major body joints.
+- Joint angles and limb orientation.
+- Correspondence between intended and detected body positions.
+
+Automated measurements will be treated as supporting evidence rather than absolute ground truth, particularly when dealing with stylised illustrations, unusual poses or partially obscured body parts.
+
+### 2. Anatomical Realism
+
+This criterion evaluates whether generated characters exhibit physically plausible human anatomy, independently of whether they reproduce the intended pose.
+
+Assessment will consider:
+
+- Proportional consistency between limbs and torso.
+- Plausible joint placement and articulation.
+- Anatomical coherence of hands, arms and legs.
+- Absence of significant anatomical distortions or generation artefacts.
+
+The objective is not to enforce identical body proportions across generations, but to assess whether the resulting anatomy appears coherent and realistic.
+
+### 3. Character Consistency
+
+Character consistency evaluates how reliably each approach maintains a character's described visual appearance across different poses and scenes.
+
+Assessment will consider:
+
+- Consistency of hair, clothing and other identifying features.
+- Preservation of described character attributes.
+- Unintended changes in appearance between generations.
+
+Character consistency will be assessed using textual descriptions rather than image-reference conditioning. It is a secondary objective of the project rather than its primary research focus.
+
+### 4. Computational Efficiency
+
+This criterion evaluates the computational resources and processing time required by each generation approach.
+
+Measurements will include:
+
+- Image-generation time.
+- Total pipeline execution time.
+- Peak memory consumption where measurable.
+- Additional computational overhead introduced by language-model interpretation and pose construction.
+
+The distinction between image-generation time and total pipeline execution time will be maintained to account for the additional processing required by the integrated Mosel workflow.
+
+### Comparative Assessment
+
+Results will be compared across the different generation approaches using the same underlying scene requirements and evaluation criteria.
+
+Multiple generations will be produced for each test scenario where practical, reducing the influence of individual generation outcomes.
+
+Quantitative measurements will be supplemented by human assessment and documented observations. Results will be analysed to determine whether specialised pose conditioning improves pose accuracy, whether anatomical realism is maintained, and whether any improvements introduce trade-offs in character consistency or computational efficiency.
+
+The primary measure of success will be an improvement in pose adherence, supported by automated analysis and human evaluation.
+
+## Development Phases
+
+Development will be divided into seven phases, progressing from individual model setup and baseline establishment to automated pose conditioning and practical application integration. The seventh stage is theoretical as of the moment and there are no plans to continue it.
+
+### Phase 1: Stable Diffusion 1.5 Setup
+
+Configure ComfyUI with Stable Diffusion 1.5 and establish a functional text-to-image generation workflow.
+
+This phase will establish the initial environment, verify model compatibility and provide a baseline for conventional image generation.
+
+### Phase 2: Krea 2 Turbo Integration
+
+Configure Krea 2 Turbo within ComfyUI and establish a separate general-purpose image-generation workflow.
+
+This phase will provide an additional comparison baseline, allowing Mosel's specialised approach to be evaluated against a more general-purpose generation model.
+
+### Phase 3: Manual Pose Conditioning
+
+Integrate OpenPose and ControlNet into the Stable Diffusion 1.5 workflow.
+
+Manually prepared pose skeletons will be used to guide image generation across a range of character positions and levels of complexity.
+
+The objective is to establish whether explicit skeletal conditioning improves pose accuracy compared with conventional text-to-image generation.
+
+### Phase 4: Automated Pose Conditioning
+
+Investigate methods for automatically translating natural-language descriptions into structured pose instructions and OpenPose-compatible skeletal representations.
+
+This phase will explore procedural pose construction and potential language-model integration, with the objective of reducing the need for manually prepared pose skeletons.
+
+The resulting pose representations will be passed to Stable Diffusion 1.5 through ControlNet to generate conditioned character illustrations.
+
+### Phase 5: Comparative Evaluation
+
+Conduct comparative experiments across the established generation approaches:
+
+- Krea 2 Turbo.
+- Conventional Stable Diffusion 1.5.
+- Stable Diffusion 1.5 with manually prepared OpenPose conditioning.
+- Stable Diffusion 1.5 with automated OpenPose conditioning.
+
+Evaluate the approaches using the criteria established in this proposal: pose accuracy, anatomical realism, character consistency and computational efficiency.
+
+Results will be documented and analysed to determine the effectiveness and limitations of each approach.
+
+### Phase 6: Application Integration and Demonstration
+
+Investigate integrating the completed Mosel pipeline with a character interaction frontend, such as SillyTavern.
+
+The objective is to demonstrate how conversational context could be interpreted and translated into automatically generated character illustrations.
+
+Potential implementation tasks include:
+
+- Extracting relevant character actions and scene information from conversational context.
+- Translating conversational descriptions into structured pose instructions.
+- Generating OpenPose-compatible skeletons automatically.
+- Passing the resulting pose information to the image-generation pipeline.
+- Returning generated illustrations to the frontend as part of the interaction.
+
+This phase will demonstrate the practical application of Mosel beyond isolated image-generation experiments. It will be treated as an extension of the core research rather than a prerequisite for its completion.
+
+### Phase 7: Spatial Relationship Exploration
+
+Investigate techniques for improving the spatial relationships between generated characters and their surrounding environments.
+
+While OpenPose provides structural guidance over character positioning, it does not directly control how characters interact with furniture, objects or other environmental elements.
+
+This phase will explore potential methods for extending Mosel beyond skeletal pose conditioning to improve environmental awareness and spatial consistency.
+
+Potential areas of investigation include:
+
+- Character positioning relative to furniture and environmental objects.
+- Character interactions with objects, such as sitting on chairs or reaching for nearby items.
+- Relative positioning between multiple characters.
+- Consistency between character poses and their surrounding environment.
+- Additional conditioning techniques that may improve spatial control.
+
+The objective is to investigate whether additional structural representations and conditioning methods can complement OpenPose and provide greater control over character placement and environmental interactions.
+
+This phase will be exploratory and will not form part of the initial project implementation or primary evaluation.
