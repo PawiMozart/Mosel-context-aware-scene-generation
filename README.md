@@ -1,4 +1,4 @@
-# Mosel Model and Muse -context-aware-scene-generation
+# Mosel Model and Muse 
 Attempting to push limits with how well SD1.5 can generate images of characters in poses 
 # Context-Aware Procedural Character Scene Generation
 
