@@ -399,3 +399,57 @@ Potential areas of investigation include:
 The objective is to investigate whether additional structural representations and conditioning methods can complement OpenPose and provide greater control over character placement and environmental interactions.
 
 This phase will be exploratory and will not form part of the initial project implementation or primary evaluation.
+
+## Limitations and Scope
+
+### Project Scope
+
+The initial scope of Mosel will focus on improving character pose generation through specialised conditioning techniques, primarily using Stable Diffusion 1.5, OpenPose and ControlNet.
+
+The project will investigate the following areas:
+
+- Conventional text-to-image generation using Stable Diffusion 1.5.
+- Comparative image generation using Krea 2 Turbo.
+- Manual OpenPose skeleton construction and ControlNet conditioning.
+- Automated conversion of natural-language instructions into structured pose representations.
+- Integration of language models and image-generation components into a modular workflow.
+- Comparative evaluation of pose accuracy, anatomical realism, character consistency and computational efficiency.
+
+The initial implementation will concentrate on skeletal pose control rather than attempting to solve every aspect of spatial composition or scene generation.
+
+### Technical Limitations
+
+Several limitations may influence the development and evaluation of Mosel.
+
+**Hardware Constraints**
+
+Available computational resources will influence the models, configurations and generation resolutions that can be practically investigated. Model performance and execution requirements will therefore be documented within the context of the available hardware.
+
+**Model Configuration**
+
+Krea 2 Turbo will be evaluated using a quantized configuration rather than an unrestricted full-precision implementation. This may influence its performance and should be considered when interpreting comparative results.
+
+**Prompting Experience**
+
+I have greater familiarity with structured prompting approaches than with the descriptive natural-language prompting conventions commonly used with general-purpose image-generation models. Consequently, the Krea 2 Turbo baseline may not fully represent the model's capabilities when operated by an experienced practitioner.
+
+**Automated Pose Construction**
+
+The conversion of natural-language descriptions into accurate skeletal representations is an exploratory component of the project. The reliability and practical feasibility of this process have not yet been established.
+
+**Evaluation Limitations**
+
+Automated pose-estimation tools may struggle with stylised illustrations, unusual poses and partially obscured body parts. Human evaluation may also introduce subjective bias, particularly if conducted by a single researcher.
+
+### Future Extensions
+
+The initial project will prioritise pose accuracy through OpenPose and ControlNet. Broader spatial conditioning and environmental composition will remain outside the initial implementation.
+
+Potential future extensions include:
+
+- Improving the spatial relationships between characters and environmental objects.
+- Exploring additional conditioning techniques for environmental and scene composition.
+- Improving character consistency across multiple generated scenes.
+- Integrating Mosel with conversational applications such as SillyTavern.
+
+These extensions will be considered as the project develops and will depend on the findings and technical feasibility of the initial experiments.
