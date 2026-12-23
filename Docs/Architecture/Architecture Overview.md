@@ -49,7 +49,9 @@ They contain the primary anatomical landmarks required to represent whole-body p
 
 - Head.
 - Neck.
-- Chest.
+- Sternum.
+- Spine
+- Tailbone
 - Left and right shoulders.
 - Left and right elbows.
 - Left and right wrists.
