@@ -109,7 +109,7 @@ Potential areas of investigation:
 - Exploring compatibility with video-generation workflows.
 
 This is a potential extension rather than a current development objective. No video-generation functionality is planned for the initial implementation.
-
+---
 ## Future Direction 4 - 3D Spatial Representation and Image Generation
 
 Future development may investigate extending Mosel's internal skeletal representation into three-dimensional space.
