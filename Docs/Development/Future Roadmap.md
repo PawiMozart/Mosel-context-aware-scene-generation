@@ -110,6 +110,24 @@ Potential areas of investigation:
 
 This is a potential extension rather than a current development objective. No video-generation functionality is planned for the initial implementation.
 
+## Future Direction 4 - 3D Spatial Representation and Image Generation
+
+Future development may investigate extending Mosel's internal skeletal representation into three-dimensional space.
+
+A three-dimensional representation would allow Mosel to store and manipulate skeletal configurations using spatial coordinates, supporting more complex pose transformations, orientations and camera viewpoints.
+
+However, representing poses in 3D does not guarantee that the target image-generation model can interpret three-dimensional information directly.
+
+Potential development areas include:
+
+- **3D-to-2D Projection:** Projecting three-dimensional skeletal configurations into camera-relative 2D representations for compatibility with existing pose-conditioning systems.
+- **Spatial Conditioning:** Investigating additional conditioning methods, such as depth maps and normal maps, to communicate spatial information to image-generation models.
+- **3D-Aware Image Generation:** Investigating image-generation models or conditioning architectures capable of interpreting three-dimensional spatial representations more directly.
+
+The long-term objective is to allow Mosel to maintain an independent spatial representation while supporting different image-generation models according to their conditioning capabilities.
+
+These possibilities are exploratory and will depend on the capabilities of existing models, technical feasibility and available computational resources.
+
 ---
 
 ## Development Principles
