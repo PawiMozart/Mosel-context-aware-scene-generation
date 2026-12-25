@@ -4,137 +4,92 @@
 
 This document outlines the proposed software architecture of Mosel (Model and Muse).
 
-Mosel is an independent applied AI engineering project investigating the automated construction of skeletal poses from natural-language descriptions.
+Mosel is an independent applied AI engineering project investigating the automated construction of human skeletal poses from natural-language descriptions.
 
 The architecture is designed to support the interpretation, retrieval, modification and construction of skeletal poses through a modular system, with an initial focus on two-dimensional pose representations compatible with OpenPose and Stable Diffusion ControlNet.
 
-Mosel is intended to operate through ComfyUI, providing users with an accessible interface for loading language models, constructing poses and connecting the resulting outputs to existing image-generation workflows.
+**Mosel is designed to run inside ComfyUI.** ComfyUI provides the host environment in which Mosel, its supporting components and its output adapters are loaded and used. Mosel is not intended to operate as a separate external service that ComfyUI simply sends requests to.
 
-The system is designed to remain computationally accessible on consumer-grade hardware while allowing independent development, community contributions and future expansion beyond its initial implementation.
+The system is intended to remain computationally accessible on consumer-grade hardware while allowing alternative language models, community-developed components and additional output formats to be supported.
 
 ## 2. Architectural Objectives
 
 The architecture is guided by the following objectives:
 
 - **Modularity:** Separate language interpretation, pose retrieval, construction, validation and output generation into distinct components.
-- **Model independence:** Allow different compatible language models to operate with Mosel Core without requiring changes to the underlying pose-processing architecture.
-- **Format independence:** Maintain an internal anatomical representation independent of external pose formats such as OpenPose.
+- **ComfyUI integration:** Host Mosel and its adapters within ComfyUI, allowing them to participate directly in ComfyUI workflows.
+- **Replaceability:** Allow the language model and output adapters to be replaced independently without requiring the entire system to be redesigned.
+- **Format independence:** Maintain an internal anatomical representation that is independent of external pose formats such as OpenPose.
 - **Hierarchical representation:** Separate simplified complete-body templates from more detailed, independently reusable anatomical components.
-- **Extensibility:** Allow additional anatomical landmarks, skeletal information and output formats to be introduced without requiring a complete redesign.
+- **Extensibility:** Allow additional anatomical landmarks and skeletal information to be introduced without requiring a complete redesign.
 - **Computational efficiency:** Prioritise library retrieval and geometric operations over computationally expensive generative processes where practical.
 - **Reusability:** Allow complete-body templates and detailed anatomical components to be stored and reused across different pose-construction tasks.
-- **Community development:** Allow contributors to develop alternative language models, compatible forks, pose libraries and output adapters.
-- **Integration:** Provide a ComfyUI extension that connects Mosel's functionality to existing image-generation workflows.
+- **Compatibility:** Support integration with existing image-generation systems through dedicated output adapters.
 
 ## 3. High-Level System Architecture
 
-Mosel will consist of several independent but interconnected components.
+Mosel operates within ComfyUI as a modular system. Its intended workflow is:
 
-The primary architecture separates the language model, Mosel Core, pose library, output adapters and ComfyUI integration.
+**Prompt UI → Mosel → Output Adapter → OpenPose Output**
 
-### 3.1 Language Model
+The workflow consists of the following stages:
 
-The language model interprets natural-language descriptions and translates them into structured pose requirements.
+1. **Prompt Interface:** Receives natural-language instructions from a user through ComfyUI or from an external application through an API, such as SillyTavern.
+2. **Mosel:** Interprets the request, retrieves suitable poses and anatomical components, adjusts the resulting configuration and validates the constructed pose.
+3. **Output Adapter:** Receives Mosel's validated internal representation and converts it into the format supported by that adapter.
+4. **Output:** Produces the corresponding guidance representation, initially an OpenPose-compatible output for use with ControlNet.
 
-It is not responsible for directly constructing the complete skeletal representation.
+### 3.1 ComfyUI as the Host Environment
 
-Instead, it identifies relevant actions, body positions, orientations, relationships and anatomical requirements that can be processed by Mosel Core.
+ComfyUI is the environment in which Mosel is installed, loaded and executed.
 
-The language model will be independently replaceable, allowing users to load different compatible models.
+Mosel is intended to be provided as a loadable system within ComfyUI. Its internal implementation may consist of several cooperating parts:
 
-The initial distribution format under consideration is GGUF, allowing quantised language models to be loaded using an appropriate inference runtime.
+- A language model used for natural-language interpretation.
+- Mosel Core, responsible for pose retrieval, construction, adjustment and validation.
+- The pose library and its associated data.
+- The runtime and integration code required to make these components work within ComfyUI.
 
-This approach allows:
+These parts form the Mosel system, rather than being separate external services.
 
-- Official Mosel language models.
-- Fine-tuned versions of official models.
-- Community-trained models.
-- Specialised models optimised for particular interpretation tasks.
-- Compatible models developed by independent contributors.
+ComfyUI integration will provide the necessary workflow nodes and interfaces for users to load and use Mosel. The exact division of functionality between nodes and internal modules will be defined in the Software Architecture specification.
 
-The language model and Mosel Core will communicate through a defined interface so that alternative models can be used without requiring changes to the underlying pose-processing system.
+### 3.2 Language Model and Mosel Core
 
-### 3.2 Mosel Core
+The language model and Mosel Core have separate responsibilities.
 
-Mosel Core contains the primary functionality responsible for interpreting structured requirements and processing skeletal configurations.
+**Language Model**
 
-Its responsibilities include:
+The language model interprets natural-language requests and converts them into structured pose requirements.
 
-- Processing structured pose requirements.
-- Retrieving suitable complete-body templates.
-- Retrieving compatible anatomical components.
-- Integrating retrieved components.
-- Modifying skeletal configurations.
-- Constructing new configurations where required.
+It is intended to be replaceable. Users and community developers may provide alternative compatible models, including fine-tuned models or models distributed in formats such as GGUF.
+
+A compatible inference runtime must execute the selected model within the ComfyUI-hosted system.
+
+**Mosel Core**
+
+Mosel Core handles the actual pose-processing operations:
+
+- Searching the pose library.
+- Retrieving complete-body templates and anatomical components.
+- Combining compatible components.
+- Adjusting joint positions and relationships.
+- Applying construction constraints.
 - Validating the resulting pose.
-- Preparing the internal representation for output conversion.
 
-Mosel Core will remain independent of the particular language model used to interpret a request.
+The Core should not depend on one particular language model. Replacing the interpretation model should not require rebuilding the pose library or rewriting the core construction system.
 
-This separation allows the core architecture to remain stable while language models and their implementations evolve independently.
+### 3.3 Independently Loadable Output Adapters
 
-### 3.3 Pose Library
+Output adapters are separate components that users can install and load independently within ComfyUI.
 
-The pose library stores reusable skeletal configurations and anatomical components.
+Each adapter is responsible for one designated output format or target. For example, the initial OpenPose adapter will convert Mosel's internal anatomical representation into an OpenPose-compatible output.
 
-It provides the data required by Mosel Core to retrieve and construct poses.
+Adapters are not intended to be bundled into Mosel Core or required to be installed as part of the core system.
 
-The library will contain:
+Users can install only the adapters they need. Community developers may create and distribute additional adapters independently.
 
-- Complete-body pose templates.
-- Detailed anatomical components.
-- Definitions of skeletal landmarks and their relationships.
-- Attachment definitions describing how components connect to the primary skeletal structure.
-- Metadata describing pose categories, orientations and characteristics.
-
-The library will remain independent of the software responsible for retrieving and modifying its contents.
-
-This allows pose data to be expanded, edited, distributed and reused without requiring changes to the underlying software.
-
-### 3.4 Output Adapters
-
-Output adapters translate Mosel's internal anatomical representation into formats supported by external applications.
-
-Each adapter will have one specific output responsibility and operate independently of other adapters.
-
-The initial implementation will prioritise OpenPose-compatible skeletal guidance for Stable Diffusion 1.5 and OpenPose ControlNet.
-
-Adapters will be:
-
-- Independently developed.
-- Independently distributed.
-- Manually installed by users.
-- Independently maintained and updated.
-- Removable without affecting Mosel Core.
-
-Mosel Core will not be restricted by the anatomical or formatting limitations of individual adapters.
-
-Each adapter will implement the required interface for receiving and converting Mosel's internal representation.
-
-Community developers will be able to create additional adapters without modifying Mosel Core.
-
-### 3.5 ComfyUI Integration
-
-ComfyUI will provide the primary user interface and workflow integration for Mosel.
-
-A dedicated ComfyUI extension will expose Mosel's functionality through custom nodes.
-
-The extension will provide functionality for:
-
-- Loading compatible Mosel language models.
-- Configuring model inference.
-- Providing natural-language pose descriptions.
-- Interacting with Mosel Core.
-- Selecting installed output adapters.
-- Passing generated outputs to other ComfyUI nodes.
-
-The model-loading functionality will use an appropriate inference runtime capable of loading the selected model format.
-
-For GGUF models, this may involve an integration with llama.cpp or another compatible inference implementation.
-
-ComfyUI will act as the host environment rather than containing the fundamental pose-construction logic itself.
-
-This separation will allow Mosel Core and its components to remain independently maintainable and potentially usable outside ComfyUI in the future.
+This separation allows Mosel's internal representation and construction methods to remain independent of the capabilities and limitations of individual output formats.
 
 ## 4. Internal Anatomical Representation
 
@@ -202,6 +157,14 @@ The exact anatomical hierarchy, landmark definitions and attachment conventions 
 
 The pose library will serve as a structured repository of reusable skeletal configurations and anatomical components.
 
+It is proposed to contain:
+
+- Complete-body pose templates.
+- Detailed anatomical components.
+- Definitions of skeletal landmarks and their relationships.
+- Attachment definitions describing how detailed components connect to the primary skeletal structure.
+- Metadata describing pose categories, orientations and characteristics.
+
 Complete-body templates will be prioritised during the initial implementation.
 
 Detailed anatomical components will provide additional functionality as the retrieval and construction systems develop.
@@ -210,15 +173,13 @@ The library will remain independent of the software components responsible for r
 
 This separation will allow anatomical data to be expanded, edited and reused without requiring changes to the underlying software.
 
-Community-created pose libraries and independently distributed packs will also be supported through the library's defined data specifications.
-
 ## 6. Language Interpretation and Pose Retrieval
 
-Mosel will use a lightweight language model to interpret natural-language descriptions and translate them into structured pose requirements.
+Mosel will use a lightweight, replaceable language model to interpret natural-language descriptions and translate them into structured pose requirements.
 
 Rather than directly generating skeletal coordinates, the language model will identify relevant actions, body positions, orientations and anatomical requirements.
 
-These interpretations will be converted into structured identifiers and attributes that can be used by the pose retrieval system.
+These interpretations will be converted into structured identifiers and attributes that can be used by Mosel Core.
 
 For example, a description of a person sitting while reaching towards an object may be interpreted as:
 
@@ -227,11 +188,9 @@ For example, a description of a person sitting while reaching towards an object 
 - An extended reaching arm component.
 - A relevant hand configuration, where required.
 
-The retrieval system will use these structured requirements to search the pose library for suitable configurations.
+Mosel Core will use these structured requirements to search the pose library for suitable configurations.
 
-The language interpretation model and pose retrieval system will remain separate components.
-
-This will allow the interpretation model to be modified, replaced or fine-tuned without requiring changes to the library itself.
+The language interpretation model and pose retrieval system will remain separate components. This will allow the interpretation model to be modified or replaced without requiring changes to the library itself.
 
 The initial development priority is to establish reliable language interpretation and complete-body template retrieval before introducing more complex pose modification.
 
@@ -255,7 +214,7 @@ The exact retrieval, integration and adjustment methods will be defined in the P
 
 ## 8. Validation
 
-Constructed skeletal configurations will undergo validation before being exported to external applications.
+Constructed skeletal configurations will undergo validation before being passed to an output adapter.
 
 Validation will investigate:
 
@@ -268,7 +227,7 @@ Validation will investigate:
 
 The validation system will operate on Mosel's internal representation rather than relying exclusively on the requirements of its output format.
 
-Output adapters will also be responsible for checking whether the resulting conversion is compatible with their respective target formats.
+This allows the same validated internal pose to be used by different output adapters without making the core validation system dependent on a particular target format.
 
 Detailed validation methods and testing procedures will be defined in the Validation and Testing specification.
 
@@ -276,43 +235,22 @@ Detailed validation methods and testing procedures will be defined in the Valida
 
 The initial output target is OpenPose-compatible skeletal guidance for integration with Stable Diffusion 1.5 and OpenPose ControlNet.
 
-Output generation will be handled through independent adapters rather than being embedded within the core pose-construction system.
+Output generation will be handled through a dedicated adapter that is installed and loaded separately within ComfyUI.
 
-Each adapter will provide a specific output capability and will be installed separately by users.
-
-The ComfyUI extension will expose compatible installed adapters through its node interface.
+The adapter will receive Mosel's internal anatomical representation and convert it into the target format. The adapter may map, transform or exclude information that cannot be expressed in the target format.
 
 Mosel's internal representation will not be restricted to the anatomical landmarks supported by OpenPose.
 
-Where the internal representation contains additional anatomical information that cannot be expressed in the target output format, the adapter will map or exclude that information as appropriate.
+The initial integration is intended to support the following workflow:
 
-The original Mosel pose must remain unchanged during output conversion.
+1. A user enters a prompt through ComfyUI, or an external application submits a request through an API.
+2. Mosel interprets the request and constructs a suitable pose.
+3. The selected output adapter converts the pose into the required representation.
+4. The resulting OpenPose-compatible output can be connected to OpenPose ControlNet within the ComfyUI workflow.
 
-This will allow the internal representation and construction methods to remain independent of the capabilities and limitations of individual image-generation systems.
+This design keeps pose construction independent of the output format and allows additional adapters to be developed without modifying Mosel Core.
 
-## 10. Community Development and Extensibility
-
-Mosel is intended to support independent development and community contributions.
-
-Its modular architecture will allow contributors to develop and distribute alternative implementations without requiring every contribution to become part of the official project.
-
-Potential community contributions include:
-
-- Alternative language models.
-- Fine-tuned or specialised Mosel LLMs.
-- Complete Mosel forks.
-- Additional pose libraries.
-- Detailed anatomical components.
-- Independent output adapters.
-- Alternative ComfyUI integrations.
-
-Community developers may modify or extend the architecture according to their own requirements, provided their components implement the necessary compatibility interfaces when intended for use with other Mosel components.
-
-Compatibility between Mosel Core versions, language models, pose libraries and output adapters will need to be defined and maintained.
-
-These mechanisms will allow users to choose the implementations and extensions that best suit their hardware and intended workflows.
-
-## 11. Future Extensibility
+## 10. Future Extensibility
 
 Although the initial implementation is restricted to two-dimensional skeletal construction, the architecture should avoid unnecessary assumptions that would prevent future expansion.
 
@@ -324,13 +262,15 @@ Potential future development includes:
 - Spatial reasoning involving relationships between characters and objects.
 - Compatibility with future animation and video-generation workflows.
 
+The modular architecture also allows alternative language models, community-developed model variants and independently developed output adapters to be introduced over time.
+
 These possibilities are architectural considerations rather than requirements of the initial implementation.
 
 Any future expansion will depend on the demonstrated capabilities of the initial system, technical feasibility and available computational resources.
 
-## 12. Architectural Specifications
+## 11. Architectural Specifications
 
-The following documents will define the individual components and their technical requirements in greater detail.
+The following documents will define the individual components and their technical requirements in greater detail:
 
 | Document | Responsibility |
 |---|---|
@@ -338,16 +278,14 @@ The following documents will define the individual components and their technica
 | Coordinate System | Coordinate definitions, positioning and orientation. |
 | Pose Library Design | Storage, organisation and metadata of complete-body templates and anatomical components. |
 | Pose Construction | Retrieval, integration, modification and procedural construction of poses. |
-| Output Compatibility | Export formats, adapters and external application integration. |
-| Validation and Testing | Structural checks, compatibility and pose evaluation. |
-| Software Architecture | Implementation structure, inference runtime, dependencies, model loading and software interfaces. |
+| Output Compatibility | Output adapters, format conversion and external application integration. |
+| Validation and Testing | Structural checks and pose evaluation. |
+| Software Architecture | ComfyUI integration, component loading, runtime dependencies, software structure and interfaces. |
 
-## 13. Design Status
+## 12. Design Status
 
 This document describes the proposed architecture and intended design principles.
 
-The separation between Mosel Core, language models, pose libraries, output adapters and ComfyUI integration establishes the intended modular architecture.
+The overall hosting model is ComfyUI-based, with Mosel and output adapters operating as independently loadable components within that environment.
 
-Individual components and implementation methods remain subject to further investigation and refinement.
-
-Architectural decisions will be documented in their respective specifications before implementation.
+Individual components and implementation methods remain subject to further investigation and refinement. Architectural decisions will be documented in their respective specifications before implementation.
