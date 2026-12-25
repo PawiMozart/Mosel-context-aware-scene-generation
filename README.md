@@ -30,6 +30,21 @@ Instead, it investigates whether the limitations of smaller models can be offset
 
 The central question is whether a carefully optimised pipeline can deliver sufficiently high visual quality while offering improvements in pose accuracy, scene adherence, character consistency, computational efficiency, and generation predictability.
 
+## Support Mosel
+
+Mosel is an independent, open-source AI engineering and research project. If you find Mosel useful and would like to support its continued development, you can make a voluntary donation.
+
+Contributions help support:
+
+- Hardware and computational resources
+- Model training and experimentation
+- Software development and maintenance
+- Research and documentation
+- Open-source community resources
+
+Donations are entirely optional. Mosel's functionality remains freely available regardless of whether you contribute.
+
+Thank you for supporting the project.
 In doing so, the project aims to explore whether effective image generation depends not only on the capabilities of the underlying model, but also on how intelligently the generation process is designed.
 
 In my words; Rather than make a massive complex, general purpose model for image gen (which as a jobless graduate, I cannot do), I aim to explore how using relatively lightweight image-generation models can be made significantly more capable through specialised tools and a carefully designed workflow.
