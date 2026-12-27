@@ -34,9 +34,9 @@ Some perspectives may obscure landmarks or make certain body parts unavailable. 
 
 For a future 3D representation, skeleton completeness should become a mandatory requirement because the representation is expected to describe the complete spatial structure.
 
-### 2.2 Joint Connectivity and Hierarchy
+### 2.2 Joint Connectivity 
 
-Checks whether anatomical landmarks follow Mosel's defined skeleton hierarchy.
+Checks whether the landmarks and connections match the skeleton definition and version referenced by the pose.
 
 Examples:
 - Shoulder → Elbow → Wrist.
