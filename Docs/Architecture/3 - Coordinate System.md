@@ -1,216 +1,353 @@
-# Coordinate System
+# 03 — Coordinate System
 
 ## 1. Purpose
 
-This document defines how Mosel represents, stores and transforms skeletal coordinates.
+This document defines how Mosel represents pose positions, orientations, and framing in its internal 2D coordinate system.
 
-The coordinate system provides a consistent method for representing joint positions independently of image resolution, while allowing retrieved poses to be adapted to different image dimensions and framing requirements.
+The coordinate system must remain independent of output resolution and target format. Mosel Core stores and manipulates poses using canonical coordinates. Conversion into pixel coordinates is exclusively the responsibility of the selected output adapter.
 
-The initial implementation will focus on 2D coordinates and compatibility with OpenPose.
+## 2. Coordinate Space
 
-## 2. Internal Coordinate Representation
+Mosel uses a normalised Cartesian coordinate system.
 
-Mosel will use a normalised Cartesian coordinate system with the origin positioned at the centre of the coordinate space.
+- The origin `(0, 0)` is the centre of the coordinate space.
+- Positive X points to the viewer's right.
+- Negative X points to the viewer's left.
+- Positive Y points upwards.
+- Negative Y points downwards.
+- Z is reserved for future use and ignored by the current 2D implementation.
 
-The proposed coordinate range is:
+The coordinate axes describe the viewer's image space, not the character's anatomical directions.
 
-- **X-axis:** -1 to +1
-- **Y-axis:** -1 to +1
+### 2.1 Anatomical Left and Right
 
-This provides a consistent coordinate system that does not depend on the dimensions or resolution of an output image.
+Landmark names always follow the character's anatomy.
 
-Using a central origin also provides an intuitive reference for positioning and modifying skeletal landmarks.
+For a front-facing character, the character's left side appears on the viewer's right, and therefore normally has a positive X coordinate. The character's right side appears on the viewer's left and normally has a negative X coordinate.
 
-## 3. Origin and Axis Convention
+This convention applies consistently to all bilateral landmarks, including shoulders, elbows, wrists, hips, knees, and ankles.
 
-The coordinate system will follow these conventions:
+A character's facing direction does not change the meaning of landmark names.
 
-- The origin `(0, 0)` represents the centre of the coordinate space.
-- Positive X values move towards the right.
-- Negative X values move towards the left.
-- Positive Y values move upwards.
-- Negative Y values move downwards.
+## 3. Coordinate Values
 
-This follows a conventional Cartesian coordinate system, making the representation easier to understand and modify.
+### 3.1 Normalised Reference Space
 
-### 3.1 Coordinate Reference
+The values `-1` and `+1` describe the reference coordinate space. They are not hard boundaries of the image or restrictions on valid landmark positions.
 
-| Coordinate | Position |
-|---|---|
-| `(0, 0)` | Centre |
-| `(-1, 0)` | Left boundary |
-| `(+1, 0)` | Right boundary |
-| `(0, +1)` | Upper boundary |
-| `(0, -1)` | Lower boundary |
+Coordinates outside this range are permitted. A landmark may be outside the visible canvas while retaining its original position in the pose.
 
-The coordinate system provides a shared reference for all skeletal landmarks.
+For example, a landmark at `x = 1.2` is valid data. Whether it appears in the final output depends on framing and the target canvas.
 
-## 4. Resolution Independence
+### 3.2 Coordinate Precision
 
-Stored poses will not use image-specific pixel coordinates.
+Coordinates use floating-point values. Mosel Core must retain sufficient precision during transformations and avoid unnecessary rounding.
 
-Instead, each skeletal landmark will be represented using normalised coordinates.
+Rounding and target-specific numeric conversion are handled by the output adapter when required.
 
-For example:
+## 4. Pose Placement and Standard Scale
+
+### 4.1 Canonical Pose Origin
+
+Stored poses use the tailbone landmark as their placement origin.
+
+The tailbone must have a `KNOWN` position in every stored complete pose. A pose without a known tailbone position cannot be stored as a valid complete pose.
+
+The tailbone is positioned at `(0, 0)` in the stored pose. All other landmark positions are represented relative to this origin.
+
+### 4.2 Standard Standing Figure
+
+The default human skeleton uses a standard standing reference height of `1.6` coordinate units, measured from the top-of-head extent to the bottom-of-foot extent.
+
+This is a reference scale for consistent pose storage, not a restriction on character proportions. Character-specific proportions are handled through the skeleton definition and character constraints.
+
+A pose may use a different overall scale when explicitly required, but stored poses must retain their canonical proportions.
+
+### 4.3 Landmark Representation
+
+Every landmark uses the following structure:
+
+- `landmark`: Unique landmark identifier.
+- `position`: X and Y coordinates, or `null` when coordinates are unavailable.
+- `position_state`: `KNOWN` or `UNAVAILABLE`.
+- `visibility_state`: `SHOWN` or `HIDDEN`.
+
+Example:
 
 ```json
 {
-  "joint": "left_wrist",
-  "x": -0.35,
-  "y": 0.42
+  "landmark": "left_wrist",
+  "position": {
+    "x": 0.35,
+    "y": 0.15
+  },
+  "position_state": "KNOWN",
+  "visibility_state": "SHOWN"
 }
 ```
 
-This allows the same pose to be reused across different output resolutions without requiring separate library entries for each image dimension.
+An unavailable position must use `null` coordinates:
 
-The original pose remains independent of the output canvas.
+```json
+{
+  "landmark": "left_wrist",
+  "position": null,
+  "position_state": "UNAVAILABLE",
+  "visibility_state": "HIDDEN"
+}
+```
 
-## 5. Output Canvas
+Position and visibility states are independent. A landmark can have known coordinates while hidden, or be shown while its position is unavailable.
 
-Although stored poses are resolution-independent, Mosel will require the dimensions of the requested output image when generating OpenPose guidance.
+A shown landmark with unavailable coordinates cannot be emitted as a valid positional output.
 
-The output canvas defines the boundaries within which the skeletal representation will be positioned.
+## 5. Orientation Representation
 
-Examples include:
+Position and orientation are separate properties. A landmark's position does not, by itself, define the direction a body part is facing.
 
-- 512 × 512
-- 768 × 1024
-- 1024 × 1024
+Angular measurements use degrees. Positive angles rotate counter-clockwise in the coordinate space; negative angles rotate clockwise.
 
-Canvas dimensions determine the available image space, while framing instructions determine how much of the character should occupy that space.
+An unavailable orientation is represented by `null`. It must not be interpreted as zero degrees or as a default direction.
 
-Image dimensions alone cannot determine the intended composition.
+### 5.1 Character Facing Direction
 
-## 6. Framing and Shot Composition
+`facing_direction` describes the character's overall facing direction relative to the viewer.
 
-Mosel will interpret the requested camera framing or shot type and use this information to adapt the retrieved pose.
+Allowed values:
 
-Potential framing classifications include:
+- `FRONT` — the character faces the viewer.
+- `BACK` — the character faces away from the viewer.
+- `PROFILE_LEFT` — the character's anatomical left side is visible to the viewer.
+- `PROFILE_RIGHT` — the character's anatomical right side is visible to the viewer.
+- `THREE_QUARTER_FRONT_LEFT` — the character is partly turned, with the anatomical left side more visible.
+- `THREE_QUARTER_FRONT_RIGHT` — the character is partly turned, with the anatomical right side more visible.
+- `THREE_QUARTER_BACK_LEFT` — the character is partly turned away, with the anatomical left side more visible.
+- `THREE_QUARTER_BACK_RIGHT` — the character is partly turned away, with the anatomical right side more visible.
+- `null` — facing direction unavailable.
 
-- Close-up
-- Medium shot
-- Full-body shot
-- Long shot
+Left and right always refer to the character's anatomy, not the viewer's side.
 
-These classifications influence the overall scale and positioning of the skeletal representation within the output canvas.
+These are categorical values rather than angular measurements.
 
-For example:
+### 5.2 Head Orientation
 
-- **Close-up:** Enlarges and positions the pose so that only the intended upper portion of the character is visible.
-- **Medium shot:** Positions the character to show an intermediate portion of the body.
-- **Full-body shot:** Scales and positions the character so that the complete body fits within the canvas.
-- **Long shot:** Positions the character smaller within the canvas, allowing more surrounding image space.
+`head_orientation` describes the head's facing direction independently of the torso and relative to the viewer.
 
-The same stored pose can therefore support different framing requirements without requiring additional pose-library entries.
+It uses the same directional values as `facing_direction`, including the front, back, profile, and three-quarter directions.
 
-## 7. Temporary Pose Transformation
+Head pitch is recorded separately:
 
-Retrieved poses will be treated as reference templates.
+- `head_pitch`: Angular measurement in degrees.
+- `0°`: Looking straight ahead relative to the viewer's horizontal plane.
+- Positive values: Looking upwards.
+- Negative values: Looking downwards.
+- `null`: Pitch unavailable.
 
-Mosel should not directly modify the original coordinates stored in the pose library when adapting a pose to a particular image.
+The head's directional orientation and pitch are independent of torso facing. This allows the character to turn or tilt their head without changing the body's facing direction.
 
-Instead, it will create a temporary working representation.
+The 2D representation does not provide a complete 3D head orientation.
 
-The process will involve:
+### 5.3 Hand Rotation
 
-1. Retrieve the original pose from the library.
-2. Create a temporary copy of its skeletal coordinates.
-3. Apply the required scale and positional adjustments based on the requested framing.
-4. Transform the resulting coordinates into the output canvas coordinate space.
-5. Pass the transformed representation to the appropriate output adapter.
+`hand_rotation` describes the hand's rotation relative to the forearm.
 
-This approach preserves the original pose while allowing the same template to be reused across different image dimensions and compositions.
+The reference direction is the vector from the wrist to the middle-finger knuckle.
 
-## 8. Coordinate Transformation
+- Unit: degrees.
+- `0°`: The middle-finger direction continues along the forearm's direction.
+- Positive values: Counter-clockwise rotation.
+- Negative values: Clockwise rotation.
+- `null`: Rotation unavailable.
 
-Coordinate transformation converts Mosel's internal skeletal positions into positions suitable for the requested output canvas.
+Hand rotation is independent of palm-facing direction.
 
-The process involves two related operations:
+### 5.4 Palm-Facing Direction
 
-### 8.1 Framing Transformation
+`palm_facing` describes which way the palm faces relative to the viewer.
 
-The temporary pose is scaled and repositioned to achieve the requested composition.
+Allowed values:
 
-This transformation determines how large the character appears and where the character is positioned within the output image.
+- `TOWARD_VIEWER`
+- `AWAY_FROM_VIEWER`
+- `EDGE_ON`
+- `null` — palm-facing direction unavailable.
 
-Scaling should preserve the relative proportions of the original skeletal structure.
+This value is independent of hand rotation. It describes palm orientation rather than the direction in which the fingers point.
 
-The transformation should not independently stretch the horizontal and vertical axes in a way that distorts the pose.
+### 5.5 Foot Orientation
 
-### 8.2 Pixel Coordinate Conversion
+`foot_rotation` describes the foot's rotation relative to the lower leg.
 
-After framing adjustments, the transformed coordinates are converted into image-space pixel positions.
+The reference direction is the vector from the knee to the ankle.
 
-For a centred coordinate system, the basic conversion can be expressed as:
+- Unit: degrees.
+- `0°`: The foot extends along the lower leg's direction.
+- Positive values: Counter-clockwise rotation.
+- Negative values: Clockwise rotation.
+- `null`: Rotation unavailable.
 
-**X pixel position:**
+The direction in which the foot faces relative to the viewer is stored separately as `foot_facing`.
 
-`pixel_x = (W / 2) + (x × S)`
+Allowed values:
 
-**Y pixel position:**
+- `TOWARD_VIEWER`
+- `AWAY_FROM_VIEWER`
+- `EDGE_ON`
+- `null` — facing direction unavailable.
 
-`pixel_y = (H / 2) - (y × S)`
+This separates the foot's rotation relative to the leg from its depth-facing direction.
+
+The 2D representation cannot fully express the three-dimensional orientation of the foot.
+
+## 6. Framing
+
+Framing determines how a stored pose is positioned and scaled within the target canvas.
+
+Framing must preserve the pose's internal proportions and relationships. It must not modify the underlying stored pose.
+
+### 6.1 Shot Types
+
+The initial implementation supports four framing classifications:
+
+- **Close-up:** Fits the head and upper torso, with the sternum as the lowest required primary landmark.
+- **Medium shot:** Fits the head through the hips, with the tailbone as the lowest required primary landmark.
+- **Three-quarter shot:** Fits the head through the knees, with the knees as the lowest required primary landmarks.
+- **Full-body shot:** Fits the complete character, from the top-of-head extent to the bottom-of-foot extent, using the ankles as the lowest required primary landmarks.
+
+The first release must support medium and full-body framing. Close-up and three-quarter framing are additional supported presets.
+
+These classifications determine the region Mosel attempts to fit. They do not require landmarks outside the selected region to be deleted or modified.
+
+### 6.2 Anatomical Extents and Padding
+
+Framing bounds must account for anatomical extents beyond the primary landmarks.
+
+The top-of-head extent and bottom-of-foot extent are derived from the skeleton definition's default proportions. They must not be independently estimated or configured for each framing operation.
+
+A configurable margin is applied around the resulting framing bounds to prevent the character from sitting directly against the canvas edges.
+
+This margin does not change the stored pose or skeleton proportions.
+
+### 6.3 Framing Transformations
+
+Framing may apply:
+
+- Uniform scaling.
+- Horizontal positioning.
+- Vertical positioning.
+
+Scaling must be uniform across both axes to preserve proportions. Non-uniform scaling must not be used to force a pose into a target aspect ratio.
+
+Framing transformations apply to the pose as a whole, including applicable detail-set landmarks.
+
+## 7. Canvas and Clipping
+
+The target canvas defines the visible region into which the framed pose will be placed.
+
+The coordinate system and stored pose are not restricted to the visible canvas. A landmark may remain outside the canvas after framing.
+
+### 7.1 Clipping Behaviour
+
+Clipping determines which portions of the pose fall outside the visible canvas.
+
+Clipping must never change a landmark's:
+
+- Position.
+- `position_state`.
+- `visibility_state`.
+
+A landmark outside the canvas retains its original transformed position and recorded states. It must not be moved to the canvas edge or marked hidden merely because it is clipped.
+
+### 7.2 Connections Across the Canvas Boundary
+
+A connection whose two endpoints are both visible can be represented normally.
+
+If one endpoint is outside the canvas, the connection remains part of the pose graph. Its visible portion may be clipped at the canvas boundary for output, but the original landmark positions and connection relationship must be preserved.
+
+Clipping a connection must not create a new landmark or change the underlying graph.
+
+## 8. Framed Coordinate Mapping
+
+### 8.1 Framed Coordinate Space
+
+After framing, the pose is represented in a canvas-relative coordinate space.
+
+- The origin `(0, 0)` is the centre of the canvas.
+- The shorter canvas dimension spans from `-1` to `+1`.
+- The longer dimension extends proportionally according to the canvas aspect ratio.
+
+This ensures that the same framed pose uses consistent proportions on square, portrait, and landscape canvases.
+
+The longer dimension provides additional available space along its axis. It must not cause the pose to be stretched to fill that dimension.
+
+### 8.2 Scale and Offset
+
+The framed coordinates are calculated using:
+
+\[
+\text{framed} = S \times \text{stored} + \text{offset}
+\]
 
 Where:
 
-- `W` = output image width.
-- `H` = output image height.
-- `x` and `y` = transformed normalised coordinates.
-- `S` = pixel scale applied to the normalised coordinate space.
+- `stored` is the original canonical landmark coordinate.
+- `S` is the uniform scale factor applied to both X and Y.
+- `offset` is the translation applied to position the pose within the canvas.
+- `framed` is the resulting canvas-relative coordinate.
 
-The same scale factor is applied to both axes to preserve the proportions of the skeletal representation.
+The scale factor is selected using:
 
-The scale and positional offsets will be determined by the framing transformation and output canvas requirements.
+- The selected shot type.
+- The target canvas dimensions.
+- The extent of the relevant landmarks and anatomical bounds.
+- The required margin.
+- The pose's canonical scale.
 
-The resulting pixel positions can then be used to construct the skeletal representation required by the output system.
+The shorter canvas dimension is the limiting reference when determining how much of the pose can fit.
 
-## 9. Canvas Clipping
+### 8.3 Position Offsets
 
-When a pose is scaled and positioned for a particular framing, some skeletal landmarks may fall outside the output canvas.
+`offset_x` and `offset_y` describe horizontal and vertical translation during framing.
 
-This does not necessarily indicate an incorrectly constructed pose.
+Both offsets use framed coordinate units, with the canvas centre as their origin.
 
-For example, a close-up composition may intentionally position the knees and feet beyond the visible image boundaries.
+They position the pose within the available canvas region after scaling. They do not alter the relative positions of landmarks or the pose's internal proportions.
 
-These landmarks can be excluded from the visible OpenPose output through canvas clipping.
+The scale and offsets are framing parameters. They are not pixel coordinates.
 
-Clipping should affect the generated output rather than modify or delete the original skeletal landmarks stored in the pose library.
+## 9. Relationship to Output Adapters
 
-The original pose remains available for subsequent transformations and reuse.
+Mosel Core retains poses in canonical coordinates throughout retrieval, adjustment, validation, and framing.
 
-## 10. Separation of Coordinate Transformation and Output Adapters
+The framed pose is then passed to the selected output adapter.
 
-Mosel's internal coordinate system should remain independent of individual output formats.
+The adapter is responsible for:
 
-Coordinate transformation is responsible for adapting skeletal positions to the requested image composition and converting them into image-space coordinates.
+- Receiving the target canvas dimensions.
+- Converting canonical framed coordinates into the target format's coordinate system.
+- Converting positions into pixel coordinates when required.
+- Handling target-format-specific landmark requirements.
+- Applying the target format's supported orientation and visibility conventions.
+- Reporting information that cannot be represented by the target format.
 
-Output adapters are responsible for translating Mosel's skeletal representation into formats supported by external systems.
+The adapter must not silently invent missing landmark positions or orientations.
 
-For the initial implementation, an OpenPose adapter will handle the mapping of Mosel's anatomical landmarks to the corresponding OpenPose keypoints and the generation of OpenPose-compatible guidance.
+If conversion fails, the adapter must report an error and stop conversion.
 
-Future output systems may require different landmark structures, coordinate conventions or rendering methods.
+Pixel-coordinate conversion does not belong to Mosel Core or this coordinate-system specification. It is defined by the individual adapter.
 
-Keeping these responsibilities separate will allow additional output adapters to be developed without redesigning Mosel's internal coordinate system.
+## 10. Implementation Principles
 
-## 11. Design Considerations
+The following rules apply throughout the coordinate system implementation:
 
-The coordinate system should follow these principles:
-
-1. **Resolution independence:** Stored poses should not depend on specific image dimensions.
-2. **Central origin:** Use `(0, 0)` as the centre of the coordinate space.
-3. **Consistency:** Maintain a consistent axis convention across all skeletal landmarks.
-4. **Reusability:** Allow the same pose to support different resolutions and framing requirements.
-5. **Non-destructive transformation:** Preserve original library entries when creating temporary transformed poses.
-6. **Proportional scaling:** Maintain skeletal proportions when adapting poses to different image compositions.
-7. **Modularity:** Keep internal coordinate processing independent of individual output adapters.
-8. **Extensibility:** Allow the coordinate system to support future representations and output methods.
-
-## 12. Design Status
-
-The proposed coordinate convention uses a centre-origin normalised Cartesian coordinate system with values ranging from -1 to +1 on both axes.
-
-The initial implementation will focus on 2D skeletal coordinates, temporary pose transformations, output canvas adaptation and conversion into OpenPose-compatible guidance.
-
-The coordinate conventions and transformation methods will require validation through implementation and testing.
-
-Future extensions may introduce additional coordinate representations where required by the project's development objectives.
+1. Stored poses use canonical coordinates, independent of image resolution.
+2. The tailbone is the required canonical placement origin for complete stored poses.
+3. X and Y describe viewer-space directions; landmark names follow character anatomy.
+4. Z is reserved and ignored by the current 2D implementation.
+5. Coordinates outside the reference range are valid.
+6. Position, visibility, and orientation are separate properties.
+7. Unknown positions and orientations must be represented explicitly, not inferred from default values.
+8. Framing applies uniform scaling and translation without changing the pose's internal proportions.
+9. Anatomical extents derive from skeleton proportions; framing margin is configurable.
+10. Clipping never changes stored landmark positions or visibility states.
+11. Pixel conversion is exclusively the responsibility of the selected output adapter.
