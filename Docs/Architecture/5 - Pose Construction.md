@@ -189,7 +189,7 @@ Pose construction must operate consistently with Mosel's canonical anatomical re
 
 ### 4.1 Parent-Relative Joint Positions
 
-Anatomical components should primarily describe joint positions relative to their parent joints rather than relying exclusively on absolute coordinates.
+Pose components should primarily describe joint positions relative to a connected reference landmark rather than relying exclusively on absolute coordinates. The reference applies only to that operation and does not create a permanent parent-child relationship.
 
 For example:
 
