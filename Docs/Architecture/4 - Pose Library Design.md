@@ -50,11 +50,11 @@ This is necessary to ensure that components from different contributors can be r
 
 ### 3.1 Canonical Skeleton
 
-Mosel will maintain one standardised skeleton hierarchy and set of anatomical landmarks.
+Mosel will maintain one standardised skeleton graph and set of anatomical landmarks.
 
 The canonical representation defines:
 - Standardised joint and landmark identifiers.
-- Anatomical hierarchy and parent-child relationships.
+- Anatomical landmarks and the connections between them.
 - Consistent anatomical left and right, from the character's perspective.
 - A defined neutral or rest pose.
 - Coordinate conventions and reference spaces.
