@@ -410,16 +410,24 @@ The JSON representation is the persistent storage format. When loaded, coordinat
 The following example demonstrates a complete pose entry using the Mosel Human v1.0 skeleton.
 
 ```json
+
 {
   "schema_version": "1.0",
   "metadata": {
     "id": "mosel_core:human_standing_001",
     "name": "Standing Neutral",
-    "description": "A neutral standing pose.",
+    "description": "The default human skeleton configuration, used as the baseline pose.",
     "category": "standing",
     "anatomical_attributes": {},
-    "tags": ["standing", "neutral"],
-    "aliases": ["idle", "default standing"],
+    "tags": [
+      "standing",
+      "neutral",
+      "baseline"
+    ],
+    "aliases": [
+      "idle",
+      "default standing"
+    ],
     "derived_from": null
   },
   "skeleton": {
@@ -429,103 +437,103 @@ The following example demonstrates a complete pose entry using the Mosel Human v
   "landmarks": [
     {
       "landmark": "head",
-      "position": {"x": 0.0, "y": 1.0},
+      "position": { "x": 0.0, "y": 0.7, "z": 0.0 },
       "position_state": "KNOWN",
       "visibility_state": "SHOWN"
     },
     {
       "landmark": "neck",
-      "position": {"x": 0.0, "y": 0.9},
+      "position": { "x": 0.0, "y": 0.6, "z": 0.0 },
       "position_state": "KNOWN",
       "visibility_state": "SHOWN"
     },
     {
       "landmark": "sternum",
-      "position": {"x": 0.0, "y": 0.6},
+      "position": { "x": 0.0, "y": 0.3, "z": 0.0 },
       "position_state": "KNOWN",
       "visibility_state": "SHOWN"
     },
     {
       "landmark": "spine",
-      "position": {"x": 0.0, "y": 0.3},
+      "position": { "x": 0.0, "y": 0.0, "z": 0.0 },
       "position_state": "KNOWN",
       "visibility_state": "SHOWN"
     },
     {
       "landmark": "tailbone",
-      "position": {"x": 0.0, "y": 0.0},
+      "position": { "x": 0.0, "y": -0.3, "z": 0.0 },
       "position_state": "KNOWN",
       "visibility_state": "SHOWN"
     },
     {
       "landmark": "left_shoulder",
-      "position": {"x": 0.3, "y": 0.75},
+      "position": { "x": 0.3, "y": 0.45, "z": 0.0 },
       "position_state": "KNOWN",
       "visibility_state": "SHOWN"
     },
     {
       "landmark": "right_shoulder",
-      "position": {"x": -0.3, "y": 0.75},
+      "position": { "x": -0.3, "y": 0.45, "z": 0.0 },
       "position_state": "KNOWN",
       "visibility_state": "SHOWN"
     },
     {
       "landmark": "left_elbow",
-      "position": {"x": 0.5, "y": -0.1},
+      "position": { "x": 0.5, "y": -0.4, "z": 0.0 },
       "position_state": "KNOWN",
       "visibility_state": "SHOWN"
     },
     {
       "landmark": "right_elbow",
-      "position": {"x": -0.5, "y": -0.1},
+      "position": { "x": -0.5, "y": -0.4, "z": 0.0 },
       "position_state": "KNOWN",
       "visibility_state": "SHOWN"
     },
     {
       "landmark": "left_wrist",
-      "position": {"x": 0.8, "y": 0.2},
+      "position": { "x": 0.8, "y": -0.1, "z": 0.0 },
       "position_state": "KNOWN",
       "visibility_state": "SHOWN"
     },
     {
       "landmark": "right_wrist",
-      "position": {"x": -0.8, "y": 0.2},
+      "position": { "x": -0.8, "y": -0.1, "z": 0.0 },
       "position_state": "KNOWN",
       "visibility_state": "SHOWN"
     },
     {
       "landmark": "left_hip",
-      "position": {"x": 0.2, "y": 0.1},
+      "position": { "x": 0.2, "y": -0.2, "z": 0.0 },
       "position_state": "KNOWN",
       "visibility_state": "SHOWN"
     },
     {
       "landmark": "right_hip",
-      "position": {"x": -0.2, "y": 0.1},
+      "position": { "x": -0.2, "y": -0.2, "z": 0.0 },
       "position_state": "KNOWN",
       "visibility_state": "SHOWN"
     },
     {
       "landmark": "left_knee",
-      "position": {"x": 0.4, "y": -0.3},
+      "position": { "x": 0.4, "y": -0.6, "z": 0.0 },
       "position_state": "KNOWN",
       "visibility_state": "SHOWN"
     },
     {
       "landmark": "right_knee",
-      "position": {"x": -0.4, "y": -0.3},
+      "position": { "x": -0.4, "y": -0.6, "z": 0.0 },
       "position_state": "KNOWN",
       "visibility_state": "SHOWN"
     },
     {
       "landmark": "left_ankle",
-      "position": {"x": 0.3, "y": -0.5},
+      "position": { "x": 0.3, "y": -0.8, "z": 0.0 },
       "position_state": "KNOWN",
       "visibility_state": "SHOWN"
     },
     {
       "landmark": "right_ankle",
-      "position": {"x": -0.3, "y": -0.5},
+      "position": { "x": -0.3, "y": -0.8, "z": 0.0 },
       "position_state": "KNOWN",
       "visibility_state": "SHOWN"
     }
@@ -536,6 +544,7 @@ The following example demonstrates a complete pose entry using the Mosel Human v
     "head_pitch": 0.0
   }
 }
+
 ```
 
 The example coordinates illustrate the storage structure. They are not intended to establish a new standing-pose standard.
