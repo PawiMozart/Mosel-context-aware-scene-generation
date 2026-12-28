@@ -388,6 +388,171 @@ pose_library/
 
 The directory structure is intended for organisation and human navigation. Mosel's retrieval system should use metadata and indexing rather than depending on directory names to understand pose meaning.
 
+
+### 7.1 Complete Pose Entry Format
+
+A complete pose entry stores the metadata, skeleton reference, anatomical landmark positions, and orientation information required to reconstruct a canonical Mosel pose.
+
+Every complete pose must contain all 17 primary landmarks defined by the referenced skeleton version.
+
+Each landmark must record:
+- Its unique landmark identifier.
+- Its position, or `null` when unavailable.
+- Its position state (`KNOWN` or `UNAVAILABLE`).
+- Its visibility state (`SHOWN` or `HIDDEN`).
+
+Landmark positions must follow Document 03 — Coordinate System. The tailbone must have a known position at `(0, 0)` in every valid complete pose.
+
+The JSON representation is the persistent storage format. When loaded, coordinate values are converted into Mosel's runtime representation using NumPy `float32` arrays.
+
+#### 7.1.1 Complete Pose Example
+
+The following example demonstrates a complete pose entry using the Mosel Human v1.0 skeleton.
+
+```json
+{
+  "schema_version": "1.0",
+  "metadata": {
+    "id": "mosel_core:human_standing_001",
+    "name": "Standing Neutral",
+    "description": "A neutral standing pose.",
+    "category": "standing",
+    "anatomical_attributes": {},
+    "tags": ["standing", "neutral"],
+    "aliases": ["idle", "default standing"],
+    "derived_from": null
+  },
+  "skeleton": {
+    "id": "human",
+    "version": "1.0"
+  },
+  "landmarks": [
+    {
+      "landmark": "head",
+      "position": {"x": 0.0, "y": 1.0},
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "neck",
+      "position": {"x": 0.0, "y": 0.9},
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "sternum",
+      "position": {"x": 0.0, "y": 0.6},
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "spine",
+      "position": {"x": 0.0, "y": 0.3},
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "tailbone",
+      "position": {"x": 0.0, "y": 0.0},
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "left_shoulder",
+      "position": {"x": 0.3, "y": 0.75},
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "right_shoulder",
+      "position": {"x": -0.3, "y": 0.75},
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "left_elbow",
+      "position": {"x": 0.5, "y": -0.1},
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "right_elbow",
+      "position": {"x": -0.5, "y": -0.1},
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "left_wrist",
+      "position": {"x": 0.8, "y": 0.2},
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "right_wrist",
+      "position": {"x": -0.8, "y": 0.2},
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "left_hip",
+      "position": {"x": 0.2, "y": 0.1},
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "right_hip",
+      "position": {"x": -0.2, "y": 0.1},
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "left_knee",
+      "position": {"x": 0.4, "y": -0.3},
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "right_knee",
+      "position": {"x": -0.4, "y": -0.3},
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "left_ankle",
+      "position": {"x": 0.3, "y": -0.5},
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "right_ankle",
+      "position": {"x": -0.3, "y": -0.5},
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    }
+  ],
+  "orientation": {
+    "facing_direction": "FRONT",
+    "head_orientation": "FRONT",
+    "head_pitch": 0.0
+  }
+}
+```
+
+The example coordinates illustrate the storage structure. They are not intended to establish a new standing-pose standard.
+
+### 7.2 Schema Requirements
+
+The complete-pose schema must define:
+- All 17 primary landmarks.
+- Landmark position and visibility states.
+- Skeleton compatibility requirements.
+- Required metadata fields.
+- Orientation fields and their accepted values.
+- Canonical coordinate conventions.
+
+A valid example entry must be maintained alongside the schema.
+
+
 ## 8. Community Pose Packs
 
 Mosel should support independently developed pose packs to encourage community contributions and allow users to expand their libraries without modifying the core installation.
