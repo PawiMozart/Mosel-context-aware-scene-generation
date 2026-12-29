@@ -1,5 +1,5 @@
 # Mosel Model and Muse 
-Attempting to push limits with how well SD1.5 can generate images of characters in poses 
+Attempting to create a better character consistent and dynamic pose image gen with consumer grade hardware.
 # Context-Aware Procedural Character Scene Generation
 
 ### A modular approach to translating natural-language interactions into controllable, consistent character illustrations.
