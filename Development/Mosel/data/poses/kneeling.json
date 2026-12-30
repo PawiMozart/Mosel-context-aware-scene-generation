@@ -1,0 +1,203 @@
+
+{
+  "schema_version": "1.0",
+  "metadata": {
+    "id": "mosel_core:human_kneeling_prayer_profile",
+    "name": "Kneeling Prayer Profile",
+    "description": "Male subject kneeling on both knees in profile, torso upright, head bowed forward, hands clasped near the face with elbows flexed downward.",
+    "category": "kneeling",
+    "tags": [
+      "kneeling",
+      "prayer",
+      "profile",
+      "bowed-head",
+      "clasped-hands"
+    ],
+    "aliases": [
+      "genuflection prayer",
+      "kneeling supplication",
+      "praying pose"
+    ]
+  },
+  "skeleton": {
+    "id": "human",
+    "version": "1.0"
+  },
+  "landmarks": [
+    {
+      "landmark": "head",
+      "position": {
+        "x": -0.18,
+        "y": 0.6,
+        "z": 0
+      },
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "neck",
+      "position": {
+        "x": -0.06,
+        "y": 0.52,
+        "z": 0
+      },
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "sternum",
+      "position": {
+        "x": -0.02,
+        "y": 0.3,
+        "z": 0
+      },
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "spine",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "tailbone",
+      "position": {
+        "x": 0.05,
+        "y": -0.28,
+        "z": 0
+      },
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "left_shoulder",
+      "position": {
+        "x": 0.03,
+        "y": 0.45,
+        "z": 0
+      },
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "right_shoulder",
+      "position": {
+        "x": -0.03,
+        "y": 0.45,
+        "z": 0
+      },
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "left_elbow",
+      "position": {
+        "x": -0.13,
+        "y": 0.16,
+        "z": 0
+      },
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "right_elbow",
+      "position": {
+        "x": -0.19,
+        "y": 0.14,
+        "z": 0
+      },
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "left_wrist",
+      "position": {
+        "x": -0.31,
+        "y": 0.5,
+        "z": 0
+      },
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "right_wrist",
+      "position": {
+        "x": -0.37,
+        "y": 0.52,
+        "z": 0
+      },
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "left_hip",
+      "position": {
+        "x": 0.05,
+        "y": -0.2,
+        "z": 0
+      },
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "right_hip",
+      "position": {
+        "x": -0.03,
+        "y": -0.2,
+        "z": 0
+      },
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "left_knee",
+      "position": {
+        "x": 0,
+        "y": -0.62,
+        "z": 0
+      },
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "right_knee",
+      "position": {
+        "x": -0.06,
+        "y": -0.62,
+        "z": 0
+      },
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "left_ankle",
+      "position": {
+        "x": 0.52,
+        "y": -0.6,
+        "z": 0
+      },
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    },
+    {
+      "landmark": "right_ankle",
+      "position": {
+        "x": 0.46,
+        "y": -0.6,
+        "z": 0
+      },
+      "position_state": "KNOWN",
+      "visibility_state": "SHOWN"
+    }
+  ],
+  "orientation": {
+    "facing_direction": "LEFT",
+    "head_orientation": "LEFT",
+    "head_pitch": -45
+  }
+}
