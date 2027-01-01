@@ -1,4 +1,4 @@
-##Mosel Currently Contains:
+Mosel Currently Contains:
 ---
 Loader of Jsons into ComfyUI
 Converter that takes data and converts to text for preview
