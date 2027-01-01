@@ -1,0 +1,133 @@
+{
+    "schema_version": "1.0",
+    "metadata": {
+        "id": "mosel_core:human_seated_leaning_thoughtful",
+        "name": "Seated Leaning Thoughtful",
+        "description": "A man sitting on a chair, leaning slightly forward and to his right, with his right hand raised to his chin in a thoughtful gesture and his left arm resting down along his left thigh.",
+        "category": "sitting",
+        "tags": [
+            "sitting",
+            "chair",
+            "leaning",
+            "thoughtful",
+            "casual"
+        ],
+        "aliases": [
+            "seated thinking",
+            "man on chair"
+        ]
+    },
+    "skeleton": {
+        "id": "human",
+        "version": "1.0"
+    },
+    "landmarks": [
+        {
+            "landmark": "head",
+            "position": { "x": -0.15, "y": 0.55, "z": 0 },
+            "position_state": "KNOWN",
+            "visibility_state": "SHOWN"
+        },
+        {
+            "landmark": "neck",
+            "position": { "x": -0.08, "y": 0.38, "z": 0 },
+            "position_state": "KNOWN",
+            "visibility_state": "SHOWN"
+        },
+        {
+            "landmark": "sternum",
+            "position": { "x": 0, "y": 0.2, "z": 0 },
+            "position_state": "KNOWN",
+            "visibility_state": "SHOWN"
+        },
+        {
+            "landmark": "spine",
+            "position": { "x": 0, "y": 0, "z": 0 },
+            "position_state": "KNOWN",
+            "visibility_state": "SHOWN"
+        },
+        {
+            "landmark": "tailbone",
+            "position": { "x": 0.02, "y": -0.25, "z": 0 },
+            "position_state": "KNOWN",
+            "visibility_state": "SHOWN"
+        },
+        {
+            "landmark": "left_shoulder",
+            "position": { "x": 0.28, "y": 0.32, "z": 0 },
+            "position_state": "KNOWN",
+            "visibility_state": "SHOWN"
+        },
+        {
+            "landmark": "right_shoulder",
+            "position": { "x": -0.28, "y": 0.35, "z": 0 },
+            "position_state": "KNOWN",
+            "visibility_state": "SHOWN"
+        },
+        {
+            "landmark": "left_elbow",
+            "position": { "x": 0.4, "y": -0.05, "z": 0 },
+            "position_state": "KNOWN",
+            "visibility_state": "SHOWN"
+        },
+        {
+            "landmark": "right_elbow",
+            "position": { "x": -0.45, "y": 0.0, "z": 0 },
+            "position_state": "KNOWN",
+            "visibility_state": "SHOWN"
+        },
+        {
+            "landmark": "left_wrist",
+            "position": { "x": 0.45, "y": -0.45, "z": 0 },
+            "position_state": "KNOWN",
+            "visibility_state": "SHOWN"
+        },
+        {
+            "landmark": "right_wrist",
+            "position": { "x": -0.12, "y": 0.32, "z": 0 },
+            "position_state": "KNOWN",
+            "visibility_state": "SHOWN"
+        },
+        {
+            "landmark": "left_hip",
+            "position": { "x": 0.18, "y": -0.3, "z": 0 },
+            "position_state": "KNOWN",
+            "visibility_state": "SHOWN"
+        },
+        {
+            "landmark": "right_hip",
+            "position": { "x": -0.18, "y": -0.3, "z": 0 },
+            "position_state": "KNOWN",
+            "visibility_state": "SHOWN"
+        },
+        {
+            "landmark": "left_knee",
+            "position": { "x": 0.45, "y": -0.6, "z": 0 },
+            "position_state": "KNOWN",
+            "visibility_state": "SHOWN"
+        },
+        {
+            "landmark": "right_knee",
+            "position": { "x": -0.45, "y": -0.6, "z": 0 },
+            "position_state": "KNOWN",
+            "visibility_state": "SHOWN"
+        },
+        {
+            "landmark": "left_ankle",
+            "position": { "x": 0.5, "y": -1.05, "z": 0 },
+            "position_state": "KNOWN",
+            "visibility_state": "SHOWN"
+        },
+        {
+            "landmark": "right_ankle",
+            "position": { "x": -0.5, "y": -1.05, "z": 0 },
+            "position_state": "KNOWN",
+            "visibility_state": "SHOWN"
+        }
+    ],
+    "orientation": {
+        "facing_direction": "FRONT",
+        "head_orientation": "FRONT",
+        "head_pitch": 0
+    }
+}
