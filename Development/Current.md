@@ -5,7 +5,8 @@ Converter that takes data and converts to text for preview
 Converter that takes data and coverts to image for preview
 Editor that takes data and puts it to a UI for editable nodes for modification
 
-
+Author Notes
+---
 
 The architecture docs are out of date, i have chosen to leave them as current notes because some info in them is still relevant to mosel. this doc is however takes top priority for development focus
 but the first milestone is a retrieval based system
