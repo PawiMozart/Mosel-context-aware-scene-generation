@@ -1,9 +1,6 @@
 Mosel Currently Contains:
 ---
-Loader of Jsons into ComfyUI
-Converter that takes data and converts to text for preview
-Converter that takes data and coverts to image for preview
-Editor that takes data and puts it to a UI for editable nodes for modification
+Milestone 1; LLM will take a given prompt and from a small library retrieve a pose. If the pose isnt in the library, it will default to standing
 
 Author Notes
 ---
