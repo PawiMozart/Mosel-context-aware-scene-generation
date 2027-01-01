@@ -20,6 +20,8 @@ mosel python interface will run the given commands by the llm. the command given
 
 Json Format
 ---
+Below is an example of a json format
+```
 {
     "schema_version": "1.0",
     "metadata": {
@@ -219,3 +221,4 @@ Json Format
         "head_pitch": 0
     }
 }
+'''
