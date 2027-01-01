@@ -8,7 +8,7 @@ Editor that takes data and puts it to a UI for editable nodes for modification
 Author Notes
 ---
 
-The architecture docs are out of date, i have chosen to leave them as current notes because some info in them is still relevant to mosel. this doc is however takes top priority for development focus
+The architecture docs are out of date, i have chosen to leave them as current notes because some info in them is still relevant to mosel. this doc however takes top priority for development focus
 but the first milestone is a retrieval based system
 it will work as follows
 A custom ComfyUI node will load the llm, it will have two inputs, a prompt (contains the descriptive language prompt), a load of the mosel pose library,
